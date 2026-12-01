@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mostaza OS · El Reino de las Parábolas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tomate:#FF4B3E; --zanahoria:#FF8A1F; --banano:#FFD93D; --mango:#F2A900; --limon:#B8E62E;
+  --lechuga:#34C759; --aguacate:#2F8F3A; --arandano:#3D6CF5; --uva:#8E44D9; --sandia:#FF5A8C;
+  --berenjena:#5A2A82; --papa:#8B5A2B; --coco:#FFF8E6; --ink:#2A1A3A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Pixelify Sans','Trebuchet MS',system-ui,sans-serif;font-size:18px;color:var(--ink);background:var(--berenjena);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body.big{font-size:21px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+button:disabled{cursor:default}
+.px,h2.px,h3.px{font-family:'Press Start 2P',monospace;letter-spacing:.5px}
+b{font-weight:700}
+.center{text-align:center}
+.pad{padding:16px}
+.small{font-size:.85em;opacity:.85;margin:6px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+
+/* ---------- animaciones ---------- */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes swing{0%,100%{transform:rotate(-14deg) scale(1)}50%{transform:rotate(14deg) scale(1.08)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes floaty{from{transform:translateY(0) rotate(0)}to{transform:translateY(-130vh) rotate(360deg)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+@keyframes tin{from{transform:translateX(120%)}to{transform:translateX(0)}}
+@keyframes tout{to{transform:translateX(130%);opacity:0}}
+@keyframes pageIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes found{50%{transform:scale(3.2)}100%{transform:scale(2.4)}}
+@keyframes blink{50%{opacity:.25}}
+.bounce{animation:bounce 1.2s ease-in-out infinite}
+.wiggle{animation:wiggle 1.4s ease-in-out infinite}
+.swing{animation:swing 2s ease-in-out infinite}
+.shake{animation:shake .4s}
+.pageIn{animation:pageIn .35s ease-out}
+
+/* ---------- arranque ---------- */
+.screen{position:fixed;inset:0}
+#boot{background:var(--berenjena);background-image:radial-gradient(rgba(255,255,255,.12) 2px,transparent 2px);background-size:22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:50;color:#fff;padding:20px;text-align:center}
+.seed{width:130px;height:130px;border-radius:50%;background:var(--banano);border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);display:grid;place-items:center;font-size:70px;animation:bounce 1s infinite}
+.logo{font-family:'Press Start 2P',monospace;font-size:clamp(24px,7vw,56px);color:var(--banano);text-shadow:4px 4px 0 var(--tomate),8px 8px 0 var(--ink);line-height:1.3}
+.logo small{display:block;font-size:.3em;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-top:10px;line-height:1.6}
+.lbar{width:min(380px,84vw);height:34px;border:4px solid #fff;padding:4px;display:flex;gap:4px;border-radius:6px}
+.lbar i{flex:1;border-radius:2px}
+.lbar i.on:nth-child(6n+1){background:var(--tomate)}.lbar i.on:nth-child(6n+2){background:var(--zanahoria)}.lbar i.on:nth-child(6n+3){background:var(--banano)}
+.lbar i.on:nth-child(6n+4){background:var(--lechuga)}.lbar i.on:nth-child(6n+5){background:var(--arandano)}.lbar i.on:nth-child(6n+6){background:var(--uva)}
+#bootMsg{font-family:'Press Start 2P',monospace;font-size:12px;min-height:16px;line-height:1.6}
+
+/* ---------- login ---------- */
+#login{display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--sandia),var(--zanahoria) 45%,var(--banano));overflow:hidden;padding:16px}
+.floaters span{position:absolute;bottom:-80px;animation:floaty linear infinite;opacity:.9;pointer-events:none}
+.lcard{background:var(--coco);padding:26px 24px 22px;width:min(410px,94vw);text-align:center;position:relative;z-index:2;border:5px solid var(--ink);border-radius:22px;box-shadow:10px 10px 0 var(--ink);margin-top:50px}
+.avatar{width:116px;height:116px;margin:-86px auto 10px;border-radius:50%;background:var(--arandano);border:5px solid var(--ink);display:grid;place-items:center;font-size:64px;box-shadow:5px 5px 0 var(--ink)}
+.avatar.sm{width:90px;height:90px;margin:0;font-size:50px;flex:none}
+.lcard h1{font-family:'Press Start 2P',monospace;font-size:clamp(15px,4.2vw,20px);color:var(--berenjena);line-height:1.5;margin-bottom:4px}
+.lcard .sub{font-size:16px;margin-bottom:12px}
+.field{display:flex;align-items:center;gap:8px;background:#fff;border:4px solid var(--ink);border-radius:14px;padding:8px 12px;margin:10px 0;text-align:left}
+.field label{font-size:26px}
+.field input{border:none;outline:none;font:inherit;font-size:22px;flex:1;min-width:0;background:transparent;color:var(--ink);font-weight:600;user-select:text;-webkit-user-select:text}
+.field .eye{font-size:22px}
+.bigbtn{font-family:'Press Start 2P',monospace;font-size:15px;padding:16px 22px;background:var(--lechuga);color:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:0 7px 0 var(--ink);text-shadow:2px 2px 0 var(--ink);transition:transform .08s;margin-top:8px;line-height:1.4}
+.bigbtn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+.lerr{min-height:24px;color:var(--tomate);font-weight:700;margin-top:10px}
+.lhint{font-size:14px;opacity:.75;margin-top:6px}
+
+/* ---------- escritorio ---------- */
+#desk{display:none;overflow:hidden}
+.wall{position:absolute;inset:0;transition:background .6s}
+.wall::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 2px,transparent 2px);background-size:26px 26px;pointer-events:none}
+.wall0{background:linear-gradient(135deg,#FF9A8B 0%,#FFD86F 35%,#9BE15D 68%,#5ED6FF 100%)}
+.wall1{background:linear-gradient(180deg,#8EE4FF 0,#C9F7A8 58%,#5DBB3A 58.5%,#3E9A2B 100%)}
+.wall2{background:linear-gradient(160deg,#FF5A8C,#FF8A1F 50%,#FFD93D)}
+.wall3{background:linear-gradient(160deg,#2A1A3A,#5A2A82 50%,#3D6CF5)}
+.deco span{position:absolute;opacity:.5;pointer-events:none;animation:bounce 4s ease-in-out infinite}
+.watermark{position:absolute;right:24px;bottom:84px;text-align:right;pointer-events:none;opacity:.85}
+.watermark .logo{font-size:clamp(18px,3.2vw,34px)}
+.watermark .logo small{font-size:.38em}
+
+.hud{position:absolute;top:0;left:0;right:0;height:52px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;z-index:9000;border-bottom:4px solid var(--banano)}
+.hlogo{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--banano);white-space:nowrap}
+.hlv{display:flex;align-items:center;gap:8px;flex:1;min-width:0;justify-content:center}
+.lvbadge{font-family:'Press Start 2P',monospace;font-size:10px;background:var(--zanahoria);border:3px solid #fff;border-radius:10px;padding:5px 7px;white-space:nowrap}
+.hln{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpbar{width:min(180px,22vw);height:14px;border:3px solid #fff;border-radius:999px;overflow:hidden;background:#4a3a5c;flex:none}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--limon),var(--lechuga));transition:width .5s}
+.hstats{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;white-space:nowrap}
+.huser{background:var(--arandano);border:3px solid #fff;border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap}
+
+.icons{position:absolute;top:64px;left:12px;bottom:74px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,106px);grid-auto-columns:98px;gap:4px;z-index:5}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;border-radius:12px}
+.dicon .tile{width:64px;height:64px;border-radius:18px;background:var(--c);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;font-size:34px;transition:transform .15s}
+.dicon:hover .tile{transform:translateY(-4px) rotate(-5deg)}
+.dicon:active .tile{transform:scale(.92)}
+.dicon span{font-size:14px;color:#fff;font-weight:700;text-align:center;line-height:1.1;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+
+.task{position:absolute;bottom:0;left:0;right:0;height:62px;background:var(--ink);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:9000;border-top:4px solid var(--lechuga)}
+.startbtn{font-family:'Press Start 2P',monospace;font-size:11px;background:var(--banano);color:var(--ink);border:3px solid #fff;border-radius:12px;padding:10px 12px;box-shadow:0 4px 0 #000;white-space:nowrap}
+.startbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+#tbtns{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tb{background:#3c2a52;color:#fff;border-radius:10px;padding:8px 10px;white-space:nowrap;border-bottom:5px solid var(--c);font-size:15px;font-weight:600}
+.tb.act{background:#6a5090}
+.clock{color:#fff;font-family:'Press Start 2P',monospace;font-size:10px;text-align:center;line-height:1.6;white-space:nowrap}
+#mosti{position:relative;flex:none}
+.mbody{width:46px;height:46px;border-radius:50%;background:var(--banano);border:3px solid #fff;display:grid;place-items:center;font-size:26px;animation:bounce 2.4s ease-in-out infinite}
+#mostiB{position:absolute;right:-60px;bottom:62px;width:max-content;max-width:min(300px,80vw);background:#fff;border:4px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:600;font-size:17px;line-height:1.3;transform:scale(0);transform-origin:bottom right;transition:transform .25s;box-shadow:5px 5px 0 var(--ink);z-index:9600;pointer-events:none}
+#mostiB::before{content:"🌱 MOSTI";display:block;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--aguacate);margin-bottom:4px}
+#mostiB.show{transform:scale(1)}
+
+/* menú inicio */
+#startm{position:absolute;left:10px;bottom:72px;width:min(400px,calc(100vw - 20px));background:var(--coco);border:4px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);z-index:9500;display:none;overflow:hidden;animation:pop .2s}
+#startm.open{display:block}
+.smhead{background:var(--arandano);color:#fff;padding:12px;display:flex;gap:12px;align-items:center}
+.smhead .avatar{width:58px;height:58px;font-size:32px;margin:0;box-shadow:3px 3px 0 var(--ink)}
+.smhead h3{font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.6}
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px;max-height:52vh;overflow:auto}
+.smgrid .dicon span{color:var(--ink);text-shadow:none;font-size:13px}
+.smgrid .dicon .tile{width:54px;height:54px;font-size:28px}
+.smfoot{padding:10px 12px;border-top:3px dashed var(--ink);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* ---------- ventanas ---------- */
+.win{position:absolute;background:var(--coco);border:4px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 rgba(42,26,58,.85);display:flex;flex-direction:column;overflow:hidden;min-width:280px;min-height:220px;animation:pop .25s;resize:both}
+.win.min{display:none}
+.win.closing{transform:scale(.7);opacity:0;transition:.18s}
+.win.maxed{left:0!important;top:52px!important;width:100%!important;height:calc(100% - 114px)!important;border-radius:0;resize:none;box-shadow:none}
+.wbar{background:var(--wc);display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:4px solid var(--ink);cursor:grab;touch-action:none;flex:none}
+.win:not(.focus) .wbar{filter:saturate(.6)}
+.wic{font-size:22px}
+.wt{font-family:'Press Start 2P',monospace;font-size:11px;color:#fff;text-shadow:2px 2px 0 var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.wbtns{display:flex;gap:5px}
+.wb{width:34px;height:30px;border:3px solid var(--ink);border-radius:9px;font-weight:700;font-size:15px;background:#fff;line-height:1}
+.wb.b-min{background:var(--banano)}
+.wb.b-max{background:var(--limon)}
+.wb.b-cls{background:var(--tomate);color:#fff}
+.wbody{flex:1;overflow:auto;position:relative}
+
+/* ---------- componentes ---------- */
+.btn{background:var(--c,var(--lechuga));color:#fff;font-weight:700;padding:10px 14px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);text-shadow:1px 1px 0 rgba(0,0,0,.45);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.35}
+.btn.sm{padding:6px 10px;font-size:.9em}
+.chip{background:#fff;border:3px solid var(--c);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--c);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.prog{height:18px;background:#e9dfcf;border:3px solid var(--ink);border-radius:999px;overflow:hidden;flex:1}
+.prog.big{height:22px;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--c,var(--lechuga));background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px);transition:width .5s}
+.h2,h2.px{font-size:clamp(13px,2.6vw,18px);line-height:1.5;color:var(--berenjena)}
+.h3{font-family:'Press Start 2P',monospace;font-size:12px;margin:18px 0 10px;color:var(--berenjena)}
+.bigE{font-size:96px;line-height:1.15}
+.bigE.sm{font-size:56px}
+.win-msg{background:#FFF3B0;border:4px solid var(--ink);border-radius:16px;padding:14px;margin-top:14px;box-shadow:5px 5px 0 var(--ink);animation:pop .3s}
+.win-msg b{font-family:'Press Start 2P',monospace;font-size:13px;line-height:1.6;color:var(--berenjena)}
+.win-msg p{margin-top:6px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qtop .px{font-size:11px}
+.gamestart{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%;line-height:1.4}
+.stars{font-size:44px;letter-spacing:4px}
+
+/* parabolario */
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.bhead .prog{max-width:260px;min-width:160px}
+.bfil{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.search{font:inherit;font-size:18px;padding:10px 14px;border:4px solid var(--ink);border-radius:14px;outline:none;background:#fff;user-select:text;-webkit-user-select:text}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pcard{background:#fff;border:4px solid var(--ink);border-top:14px solid var(--c);border-radius:16px;box-shadow:0 6px 0 var(--ink);padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;transition:transform .12s;text-align:center}
+.pcard:hover{transform:translateY(-4px) rotate(-1deg)}
+.pcard.done{background:#F0FFE6}
+.pe{font-size:46px}
+.pt{font-weight:700;font-size:16px;line-height:1.15}
+.pr{font-size:12px;opacity:.7}
+.pstar{position:absolute;top:-6px;right:-6px;font-size:24px;animation:pulse 1.4s infinite}
+.empty{padding:30px;text-align:center}
+
+/* lector */
+.reader{display:flex;flex-direction:column;height:100%}
+.rstage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#fff 0,var(--coco) 60%)}
+.cover,.spage{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%;max-width:680px;margin:auto}
+.cover h2{font-size:clamp(15px,3.6vw,24px);line-height:1.5;color:var(--berenjena)}
+.ref{font-weight:700}
+.hint{opacity:.7;animation:blink 1.6s infinite}
+.badge{background:var(--banano);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700}
+.ptag{font-size:11px;background:var(--wc);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:7px 12px;text-shadow:1px 1px 0 var(--ink)}
+.stxt{font-size:1.45em;line-height:1.35;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:16px 20px;box-shadow:6px 6px 0 var(--ink);font-weight:600}
+.stxt.lesson{background:#FFF3B0}
+.stxt.q{background:#E6F0FF}
+.opts{display:grid;gap:10px;width:100%;max-width:580px}
+.opt{background:var(--c);color:#fff;font-size:1.15em;font-weight:700;padding:14px 16px;border:4px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);text-shadow:2px 2px 0 rgba(0,0,0,.35);text-align:left;transition:transform .1s}
+.opt:not(:disabled):hover{transform:translateX(6px)}
+.opt.right{background:#20B04B!important;animation:pulse .5s}
+.opt.right::after{content:" ✔"}
+.opt.wrong{background:#9a9a9a!important;animation:shake .4s}
+.try{font-weight:700;color:var(--tomate);font-size:1.1em}
+.rnav{display:flex;align-items:center;gap:8px;padding:10px;border-top:4px solid var(--ink);background:#fff;flex:none}
+.rnav .btn{font-size:20px;min-width:52px}
+.dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:#ddd;border:2px solid var(--ink)}
+.dots i.past{background:var(--limon)}
+.dots i.on{background:var(--zanahoria);transform:scale(1.3)}
+
+/* quiz */
+.quiz{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.quiz .qtop{width:100%}
+.lives{font-size:24px}
+.qbar{width:100%;height:12px;background:#e9dfcf;border:3px solid var(--ink);border-radius:99px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--tomate);transition:width .4s}
+
+/* memoria */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mcard{height:118px;perspective:700px}
+.mi{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mcard.flip .mi{transform:rotateY(180deg)}
+.mback,.mfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:16px;display:grid;place-items:center;box-shadow:0 5px 0 var(--ink)}
+.mback{background:var(--sandia);background-image:radial-gradient(rgba(255,255,255,.35) 3px,transparent 3px);background-size:16px 16px;font-size:38px}
+.mfront{background:#fff;transform:rotateY(180deg);padding:6px}
+.mcard.ok .mfront{background:#DFFFD0;border-color:#1f9e45}
+.mE{font-size:48px}
+.mT{font-weight:700;font-size:16px;text-align:center;line-height:1.1}
+
+/* ordena */
+.ordhead{display:flex;gap:12px;align-items:center;margin-bottom:12px;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:10px}
+.ordhead h3{font-size:12px;line-height:1.6;color:var(--berenjena);margin-bottom:4px}
+.olist{display:grid;gap:10px}
+.ocard{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:12px;box-shadow:0 5px 0 var(--arandano);font-weight:600;font-size:1.05em;line-height:1.3}
+.ocard.ok{background:#DFFFD0;box-shadow:0 5px 0 #1f9e45}
+.onum{flex:none;width:44px;height:44px;border-radius:50%;background:var(--arandano);color:#fff;font-family:'Press Start 2P',monospace;font-size:14px;display:grid;place-items:center;border:3px solid var(--ink)}
+.ocard.ok .onum{background:#1f9e45}
+
+/* sopa */
+.sopawrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.sgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,460px);aspect-ratio:1}
+.sc{background:#fff;border:2px solid var(--ink);border-radius:7px;font-family:'Press Start 2P',monospace;font-size:clamp(10px,2.4vw,16px);color:var(--ink);transition:transform .1s}
+.sc.sel{background:var(--banano);transform:scale(1.15)}
+.sc.found{color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.sc.bad{background:#ffb3b3}
+.swords{display:grid;gap:7px;min-width:150px}
+.sw{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-weight:700;font-size:18px}
+.sw.done{text-decoration:line-through;background:#DFFFD0;opacity:.75}
+
+/* oveja */
+.ovwrap{display:flex;flex-direction:column;height:100%}
+.ovwrap .qtop{padding:8px 12px;margin:0;background:#fff;border-bottom:4px solid var(--ink)}
+.field2{flex:1;position:relative;background:linear-gradient(#A8E86C,#5DBB3A);overflow:hidden;min-height:300px}
+.an{position:absolute;cursor:pointer;z-index:2;line-height:1}
+.bgp{position:absolute;z-index:1;pointer-events:none;line-height:1;opacity:.95}
+.foundS{animation:found .8s forwards;z-index:5}
+
+/* huerto */
+.treebox{display:flex;align-items:center;gap:14px;background:linear-gradient(#BDEBFF,#E7FFD6);border:4px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
+.treebox h3{font-size:12px;line-height:1.6;color:var(--aguacate)}
+.tree{line-height:1;transition:font-size .6s;animation:swing 4s ease-in-out infinite}
+.birds{font-size:24px;max-width:90px;line-height:1.1}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.plot{background:var(--papa);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 6px,transparent 6px 12px);border:4px solid var(--ink);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;box-shadow:0 5px 0 var(--ink)}
+.plot .pv{font-size:42px;line-height:1.1}
+.plot .pl{font-size:13px;font-weight:700}
+.plot.st4{background-color:var(--mango);animation:pulse 1s infinite}
+.plot.grow .pv{animation:pop .45s}
+
+/* ruleta */
+.wheelbox{position:relative;width:min(340px,80vw);margin:12px auto}
+.wheelbox canvas{width:100%;height:auto;display:block}
+.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:38px;color:var(--tomate);text-shadow:2px 2px 0 var(--ink);z-index:2}
+
+/* pizarra */
+.paint{display:flex;flex-direction:column;height:100%}
+.ptools{padding:8px 10px;background:#fff;border-bottom:4px solid var(--ink);display:flex;flex-direction:column;gap:6px}
+.pidea{font-size:16px}
+.prow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pcol{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);font-size:16px}
+.pcol.on,.tool.on,.sz.on,.stp.on{outline:4px solid var(--zanahoria);outline-offset:2px}
+.tool,.sz,.stp{width:40px;height:40px;border-radius:10px;border:3px solid var(--ink);background:var(--coco);font-size:20px;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.stamps{display:flex;gap:4px;flex-wrap:wrap}
+.cwrap{flex:1;overflow:auto;padding:10px;background:#e9dfcf}
+.cwrap canvas{width:100%;height:auto;display:block;background:#fff;border:4px solid var(--ink);border-radius:12px;touch-action:none;cursor:crosshair}
+
+/* mapa */
+.mapa{height:100%;overflow:auto;background:#7ED957;background-image:radial-gradient(rgba(255,255,255,.2) 3px,transparent 3px);background-size:30px 30px}
+.maphead{position:sticky;top:0;z-index:5;background:var(--zanahoria);color:#fff;padding:10px;font-size:11px;text-align:center;border-bottom:4px solid var(--ink);text-shadow:1px 1px 0 var(--ink)}
+.mapin{position:relative;margin:0 auto}
+.mapin svg{position:absolute;left:0;top:0}
+.mdeco{position:absolute;font-size:26px;opacity:.8;pointer-events:none}
+.mnode{position:absolute;width:64px;height:64px;border-radius:50%;background:#d8cfc0;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:30px;display:grid;place-items:center;z-index:2}
+.mnode span{filter:grayscale(.7);opacity:.8}
+.mnode.done{background:var(--c)}
+.mnode.done span,.mnode.next span{filter:none;opacity:1}
+.mnode.next{background:var(--banano);animation:pulse 1s infinite}
+.mnode b{position:absolute;bottom:-10px;right:-10px;background:#fff;border:3px solid var(--ink);border-radius:999px;font-size:9px;padding:3px 5px;font-family:'Press Start 2P',monospace}
+.mnode em{position:absolute;top:-14px;left:-10px;font-style:normal;font-size:22px}
+.mme{position:absolute;font-size:34px;z-index:3;animation:bounce 1s infinite;pointer-events:none}
+.mflag{position:absolute;font-family:'Press Start 2P',monospace;font-size:10px;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 8px;white-space:nowrap;z-index:2}
+
+/* trofeos / perfil / ajustes */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.ach{background:#eee;border:4px solid #bbb;border-radius:16px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;opacity:.7}
+.ach.got{background:#FFF3B0;border-color:var(--ink);opacity:1;box-shadow:0 5px 0 var(--ink)}
+.ae{font-size:42px}
+.ach small{font-size:13px;line-height:1.2}
+.prof{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:14px;box-shadow:5px 5px 0 var(--ink)}
+.prof>div:last-child{flex:1;min-width:200px}
+.lvtag{font-size:10px;color:var(--zanahoria);margin-top:6px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stat span{font-size:32px}
+.stat b{font-size:13px}
+.catrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700}
+.catrow>span{width:170px;flex:none}
+.walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.wsel{height:96px;border:4px solid var(--ink);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-weight:700;text-shadow:2px 2px 0 var(--ink);position:relative;overflow:hidden}
+.wsel span{font-size:32px}
+.wsel.on{outline:5px solid var(--zanahoria);outline-offset:3px}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:600}
+.sw2{width:62px;height:34px;border-radius:999px;background:#ccc;border:3px solid var(--ink);position:relative;flex:none;transition:background .2s}
+.sw2 i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .2s}
+.sw2.on{background:var(--lechuga)}
+.sw2.on i{left:31px}
+.about{margin-top:20px;text-align:center}
+
+/* toasts y confeti */
+#toasts{position:fixed;top:62px;right:12px;z-index:99990;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:flex-end}
+.toast{background:var(--c);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;display:flex;gap:8px;align-items:center;font-weight:700;box-shadow:4px 4px 0 var(--ink);animation:tin .3s;max-width:330px;text-shadow:1px 1px 0 rgba(0,0,0,.55)}
+.toast .te{font-size:24px}
+.toast.out{animation:tout .4s forwards}
+.conf{position:fixed;top:-50px;z-index:99999;pointer-events:none;animation:fall linear forwards}
+
+/* ---------- implementación multiusuario ---------- */
+[hidden]{display:none!important}
+.lrem{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;font-weight:600;margin-top:6px;cursor:pointer}
+.lrem input{width:20px;height:20px;accent-color:var(--lechuga)}
+.lerr.ok{color:var(--aguacate)}
+.lfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:3px dashed var(--ink);font-size:14px;font-weight:600}
+.lmode i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mango);border:2px solid var(--ink);margin-right:6px;vertical-align:middle}
+.lmode.srv i{background:var(--lechuga)}
+.lsrv{margin-top:10px;text-align:left;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.lsrv input{font:600 13px ui-monospace,Consolas,monospace;padding:10px;border:3px solid var(--ink);border-radius:12px;outline:none;width:100%;user-select:text;-webkit-user-select:text}
+.lsrv .row{margin-top:0}
+.hout{background:var(--tomate);border:3px solid #fff;border-radius:999px;padding:4px 9px;font-weight:700}
+.ufrm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:12px;box-shadow:5px 5px 0 var(--ink)}
+.ufrm label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.ufrm input,.ufrm select{font:inherit;font-size:17px;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;outline:none;background:var(--coco);min-width:0;width:100%;color:var(--ink);user-select:text;-webkit-user-select:text}
+.ufrm .btn{height:46px}
+.utw{overflow-x:auto;background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+.ut{width:100%;border-collapse:collapse;font-size:16px}
+.ut th,.ut td{padding:8px 10px;text-align:left;border-bottom:3px dashed #e3d8c4;white-space:nowrap}
+.ut tr:last-child td{border-bottom:none}
+.ut th{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--berenjena);line-height:1.6}
+.ut select{font:inherit;font-size:15px;padding:3px 6px;border:3px solid var(--ink);border-radius:10px;background:var(--coco)}
+.ut .acts{display:flex;gap:5px}
+.ut .btn{padding:5px 9px;font-size:15px}
+.upill{border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.upill.on{background:var(--lechuga)}.upill.off{background:var(--tomate)}
+.urol{background:var(--banano);border:3px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.uyou{color:var(--uva);font-weight:700;font-size:14px}
+.acct{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:14px;box-shadow:5px 5px 0 var(--ink);margin-top:8px}
+.acct .ufrm{box-shadow:none;border:none;padding:0;margin-top:10px}
+
+@media (max-width:760px){
+  .icons{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:104px;grid-auto-columns:auto;right:12px;overflow-y:auto}
+  .hlogo,.hln,.watermark{display:none}
+  .wb.b-max{display:none}
+  .mgrid{grid-template-columns:repeat(3,1fr)}
+  .mcard{height:104px}
+  .mT{font-size:14px}
+  .hgrid{grid-template-columns:repeat(3,1fr)}
+  .catrow>span{width:120px;font-size:14px}
+  .bigE{font-size:76px}
+  .stxt{font-size:1.25em}
+  .tb span{display:none}
+  .hstats{font-size:15px;gap:6px}
+  .huser{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ARRANQUE -->
+<div id="boot" class="screen">
+  <div class="seed">🌱</div>
+  <div class="logo">MOSTAZA OS<small>EL REINO DE LAS PARÁBOLAS</small></div>
+  <div class="lbar" id="lbar"></div>
+  <div id="bootMsg">Sembrando semillas...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+  <div class="floaters" id="floaters"></div>
+  <form class="lcard" id="lform" autocomplete="off">
+    <div class="avatar">🧒</div>
+    <h1>¡HOLA, AMIGUITO!</h1>
+    <p class="sub">Escribe tu nombre y tu clave secreta para entrar a <b>Mostaza OS</b> 🌱</p>
+    <div class="field"><label for="lu">👤</label><input id="lu" placeholder="Usuario" autocapitalize="off" spellcheck="false" autocomplete="username"></div>
+    <div class="field"><label for="lp">🔑</label><input id="lp" type="password" placeholder="Clave secreta"><button type="button" class="eye" id="eye" title="Ver clave">👀</button></div>
+    <label class="lrem"><input type="checkbox" id="lrem" checked> Recordarme en este equipo</label>
+    <button class="bigbtn" type="submit" id="lbtn">¡ENTRAR! ▶</button>
+    <div class="lerr" id="lerr" role="alert"></div>
+    <p class="lhint">🔐 ¿Olvidaste tu clave? Pregúntale a papá o a mamá.</p>
+    <div class="lsrv" id="lsrv" hidden>
+      <span>Pega la URL de tu App Script (termina en <b>/exec</b>). Déjala vacía para usar el modo local.</span>
+      <input id="lurl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" spellcheck="false">
+      <div class="row"><button type="button" class="btn sm" style="--c:var(--lechuga)" id="lsave">Guardar</button><button type="button" class="btn sm" style="--c:var(--arandano)" id="ltest">Probar conexión</button></div>
+    </div>
+    <div class="lfoot"><span class="lmode" id="lmode"><i></i><span></span></span><button type="button" class="btn sm" style="--c:var(--uva)" id="lcfg">⚙ Servidor</button></div>
+  </form>
+</div>
+
+<!-- ESCRITORIO -->
+<div id="desk" class="screen">
+  <div class="wall wall0" id="wall"></div>
+  <div class="deco" id="deco"></div>
+  <div class="watermark"><div class="logo">MOSTAZA OS<small>«El Reino de los Cielos es como un grano de mostaza» · Mt 13:31</small></div></div>
+  <div class="hud">
+    <div class="hlogo">🌱 MOSTAZA OS</div>
+    <div class="hlv"><span class="lvbadge">NV <span id="hLv">1</span></span><span class="hln" id="hLn">Semillita</span><div class="xpbar"><i id="hXp"></i></div></div>
+    <div class="hstats"><span>⭐ <span id="hSt">0</span></span><span>🌱 <span id="hSe">0</span></span><span>🏆 <span id="hTr">0</span></span></div>
+    <button class="huser" id="huser">🧒 <span id="hname"></span></button>
+    <button class="hout" id="hout" title="Cerrar sesión">🔒</button>
+  </div>
+  <div class="icons" id="icons"></div>
+  <div id="startm"></div>
+  <div class="task">
+    <button class="startbtn" id="startbtn">🌱 INICIO</button>
+    <div id="tbtns"></div>
+    <div id="mosti" title="¡Toca a Mosti!"><div class="mbody">🌱</div><div id="mostiB"></div></div>
+    <div class="clock" id="clock"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ======================= UTILIDADES ======================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const FRUITC=['#FF4B3E','#FF8A1F','#8E44D9'];
+
+/* ==========================================================================
+   CONFIGURACIÓN DEL SERVIDOR  ←  ÚNICA LÍNEA QUE DEBES EDITAR
+   Pega entre las comillas la URL de tu App Script (la que termina en /exec).
+   Si la dejas vacía, Mostaza OS funciona en "modo local": los usuarios se
+   guardan solo en este navegador (útil para probar).
+   Usuario inicial: josias  ·  Contraseña inicial: 2026e
+   ========================================================================== */
+const SERVIDOR_URL = '';
+
+/* ===================== Conexión con el servidor (App Script) ===================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ROLES = ['admin', 'usuario', 'invitado'];
+const ROLE_NAMES = { admin: 'Administrador', usuario: 'Usuario', invitado: 'Invitado' };
+/* Apps del rol Invitado — edita esta lista si quieres cambiar sus permisos */
+const GUEST_APPS = ['biblio', 'lector', 'mapa', 'quiz', 'memoria', 'ordena', 'sopa', 'oveja', 'huerto', 'ruleta', 'pizarra', 'trofeos', 'perfil'];
+const srvURL = () => { let u = ''; try { u = localStorage.getItem('mostaza_g_srv') || ''; } catch (e) {} return (u || SERVIDOR_URL || '').trim(); };
+const fail = (m, c) => { const e = new Error(m); e.codigo = c || ''; return e; };
+let SES = null;
+let USER = null; // usuario conectado: { usuario, nombre, rol }
+
+async function api(accion, datos) {
+const token = SES && SES.token, url = srvURL();
+if (!url) return LOCAL.run(accion, datos || {}, token);
+let r;
+try {
+  const res = await fetch(url, { method: 'POST', body: JSON.stringify({ accion, datos: datos || {}, token }), redirect: 'follow' });
+  r = await res.json();
+} catch (e) { const er = fail('No se pudo conectar con el servidor. Revisa tu conexión o la URL del App Script.'); er.red = true; throw er; }
+if (!r || !r.ok) throw fail((r && r.error) || 'Error desconocido', r && r.codigo);
+return r;
+}
+
+/* ----- Modo local: mismas reglas que el App Script, guardado en este navegador ----- */
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+async function sha(t, sal) {
+const s = sal + ':' + t;
+if (window.crypto && crypto.subtle) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+}
+let a = 0xdeadbeef, b = 0x41c6ce57;
+for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+return (a >>> 0).toString(16) + (b >>> 0).toString(16);
+}
+const LOCAL = {
+H: 12 * 3600e3,
+db() { let d = null; try { d = JSON.parse(localStorage.getItem('mostaza_g_db')); } catch (e) {} return d && d.users ? d : { users: {}, ses: {}, fallos: {} }; },
+async run(a, x, token) {
+  const d = this.db();
+  if (!Object.keys(d.users).length) {
+    const sal = rid();
+    d.users.josias = { usuario: 'josias', nombre: 'Josias', rol: 'admin', activo: true, sal, hash: await sha('2026e', sal), creado: Date.now(), ultimo: '', por: 'sistema' };
+  }
+  const f = this.A[a]; if (!f) throw fail('Acción desconocida');
+  try { return Object.assign({ ok: true }, await f.call(this, d, x, token)); }
+  finally { try { localStorage.setItem('mostaza_g_db', JSON.stringify(d)); } catch (e) {} }
+},
+ses(d, t, admin) {
+  const s = t && d.ses[t], now = Date.now();
+  if (!s || !s.activa) throw fail('Tu sesión fue cerrada', 'SESION');
+  if (s.expira < now) { s.activa = false; throw fail('Tu sesión expiró', 'SESION'); }
+  const u = d.users[s.usuario];
+  if (!u || !u.activo) { s.activa = false; throw fail('Tu cuenta fue desactivada', 'SESION'); }
+  if (admin && u.rol !== 'admin') throw fail('Solo un administrador puede hacer esto');
+  s.ultima = now; s.expira = now + this.H; s.rol = u.rol;
+  return { s, u, t };
+},
+pub: u => ({ usuario: u.usuario, nombre: u.nombre || u.usuario, rol: u.rol }),
+vUser(v) { const s = String(v || '').trim().toLowerCase(); if (!/^[a-z0-9._-]{3,30}$/.test(s)) throw fail('El usuario debe tener de 3 a 30 caracteres: letras minúsculas, números, punto, guion o guion bajo'); return s; },
+vPass(v) { if (String(v || '').length < 4) throw fail('La contraseña debe tener al menos 4 caracteres'); },
+vRol(v) { if (!ROLES.includes(v)) throw fail('Rol no válido'); return v; },
+guard(d, u, yo) {
+  if (u.usuario === yo.u.usuario) throw fail('No puedes desactivar, degradar ni eliminar tu propia cuenta');
+  if (u.rol === 'admin' && !Object.values(d.users).some(x => x.rol === 'admin' && x.activo && x.usuario !== u.usuario)) throw fail('Debe quedar al menos un administrador activo');
+},
+closeOf(d, usuario, except) { let n = 0; for (const t in d.ses) { const s = d.ses[t]; if (s.usuario === usuario && s.activa && t !== except) { s.activa = false; n++; } } return n; },
+sid: t => t.slice(0, 16),
+A: {
+  async login(d, x) {
+    const u0 = String(x.usuario || '').trim().toLowerCase(), p = String(x.clave || '');
+    if (!u0 || !p) throw fail('Escribe usuario y contraseña');
+    const fl = d.fallos[u0];
+    if (fl && fl.n >= 5 && Date.now() - fl.t < 3e5) throw fail('Demasiados intentos. Espera 5 minutos.');
+    const u = d.users[u0];
+    if (!u || await sha(p, u.sal) !== u.hash) { d.fallos[u0] = { n: (fl && Date.now() - fl.t < 3e5 ? fl.n : 0) + 1, t: Date.now() }; throw fail('Usuario o contraseña incorrectos'); }
+    if (!u.activo) throw fail('Tu cuenta está desactivada. Contacta al administrador.');
+    delete d.fallos[u0];
+    const t = rid() + rid(), now = Date.now();
+    d.ses[t] = { usuario: u.usuario, rol: u.rol, activa: true, creada: now, ultima: now, expira: now + this.H, dispositivo: String(x.dispositivo || '').slice(0, 120) };
+    u.ultimo = now;
+    for (const k in d.ses) if (!d.ses[k].activa || d.ses[k].expira < now) delete d.ses[k];
+    return { token: t, usuario: this.pub(u) };
+  },
+  async validar(d, x, t) { return { usuario: this.pub(this.ses(d, t).u) }; },
+  async salir(d, x, t) { if (d.ses[t]) d.ses[t].activa = false; return {}; },
+  async cambiarClave(d, x, t) {
+    const { u } = this.ses(d, t);
+    if (await sha(String(x.actual || ''), u.sal) !== u.hash) throw fail('La contraseña actual no es correcta');
+    this.vPass(x.nueva); u.sal = rid(); u.hash = await sha(x.nueva, u.sal); return {};
+  },
+  async usuarios(d, x, t) {
+    this.ses(d, t, true);
+    const now = Date.now(), act = Object.values(d.ses).filter(s => s.activa && s.expira > now);
+    return { roles: ROLES, usuarios: Object.values(d.users).map(u => ({ usuario: u.usuario, nombre: u.nombre, rol: u.rol, activo: u.activo, creado: u.creado, ultimo_acceso: u.ultimo, sesiones: act.filter(s => s.usuario === u.usuario).length })) };
+  },
+  async sesiones(d, x, t) {
+    this.ses(d, t, true);
+    const now = Date.now();
+    return { sesiones: Object.entries(d.ses).filter(([k, s]) => s.activa && s.expira > now).map(([k, s]) => ({ id: this.sid(k), usuario: s.usuario, rol: s.rol, creada: s.creada, ultima: s.ultima, dispositivo: s.dispositivo, propia: k === t })) };
+  },
+  async crearUsuario(d, x, t) {
+    const yo = this.ses(d, t, true), u = this.vUser(x.usuario);
+    if (d.users[u]) throw fail('Ya existe un usuario llamado "' + u + '"');
+    this.vPass(x.clave);
+    const rol = this.vRol(x.rol), sal = rid();
+    d.users[u] = { usuario: u, nombre: String(x.nombre || u).slice(0, 60), rol, activo: true, sal, hash: await sha(x.clave, sal), creado: Date.now(), ultimo: '', por: yo.u.usuario };
+    return {};
+  },
+  async editarUsuario(d, x, t) {
+    const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+    if (!u) throw fail('Usuario no encontrado');
+    if (x.nombre != null) u.nombre = String(x.nombre).slice(0, 60);
+    if (x.rol != null) { const r = this.vRol(x.rol); if (u.rol === 'admin' && r !== 'admin') this.guard(d, u, yo); u.rol = r; }
+    if (x.activo != null) { if (!x.activo) { this.guard(d, u, yo); this.closeOf(d, u.usuario); } u.activo = !!x.activo; }
+    return {};
+  },
+  async restablecerClave(d, x, t) {
+    const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+    if (!u) throw fail('Usuario no encontrado');
+    this.vPass(x.clave); u.sal = rid(); u.hash = await sha(x.clave, u.sal);
+    if (u.usuario !== yo.u.usuario) this.closeOf(d, u.usuario);
+    return {};
+  },
+  async eliminarUsuario(d, x, t) {
+    const yo = this.ses(d, t, true), u = d.users[String(x.usuario || '').toLowerCase()];
+    if (!u) throw fail('Usuario no encontrado');
+    this.guard(d, u, yo); this.closeOf(d, u.usuario); delete d.users[u.usuario]; return {};
+  },
+  async cerrarSesion(d, x, t) {
+    this.ses(d, t, true);
+    const k = Object.keys(d.ses).find(k => this.sid(k) === x.id);
+    if (!k) throw fail('La sesión ya no existe');
+    d.ses[k].activa = false; return {};
+  },
+  async cerrarSesionesDe(d, x, t) { this.ses(d, t, true); return { cerradas: this.closeOf(d, String(x.usuario || '').toLowerCase(), t) }; }
+}
+};
+
+/* ----- Sesión guardada en el dispositivo ----- */
+function loadSes() { for (const s of [localStorage, sessionStorage]) { try { const v = JSON.parse(s.getItem('mostaza_g_ses')); if (v && v.token) return v; } catch (e) {} } return null; }
+function saveSes(v, remember) { try { localStorage.removeItem('mostaza_g_ses'); sessionStorage.removeItem('mostaza_g_ses'); (remember ? localStorage : sessionStorage).setItem('mostaza_g_ses', JSON.stringify(v)); } catch (e) {} }
+function clearSes() { try { localStorage.removeItem('mostaza_g_ses'); sessionStorage.removeItem('mostaza_g_ses'); } catch (e) {} SES = null; }
+const deviceName = () => {
+const ua = navigator.userAgent;
+const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Navegador';
+const o = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+return b + (o ? ' · ' + o : '') + ' · ' + screen.width + '×' + screen.height;
+};
+const fdt = v => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? '—' : d.toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+/* Nombre corto del usuario conectado (sin símbolos raros) para saludarlo */
+const NM=()=>USER?String(USER.nombre||USER.usuario).trim().split(/\s+/)[0].replace(/[<>&"'`]/g,''):'amiguito';
+
+/* ======================= CATEGORÍAS ======================= */
+const CATS={
+  reino:{n:'Reino de Dios',e:'🌱',c:'#2FB350'},
+  amor:{n:'Amor y perdón',e:'❤️',c:'#FF4B3E'},
+  ayudar:{n:'Ayudar a otros',e:'🤝',c:'#FF8A1F'},
+  orar:{n:'Orar a Dios',e:'🙏',c:'#3D6CF5'},
+  listos:{n:'Estar listos',e:'⏰',c:'#8E44D9'},
+  humilde:{n:'Corazón humilde',e:'🌼',c:'#E09A00'}
+};
+
+/* ======================= LAS 43 PARÁBOLAS ======================= */
+const PAR=[];
+function P(id,t,e,ref,c,s,l,q,o){PAR.push({id,t,e,ref,c,s,l,q,o})}
+
+P("sembrador","El sembrador","🌾","Mateo 13:3-9 · Marcos 4:3-9 · Lucas 8:5-8","reino",
+["Un sembrador salió a regar semillas en su campo.","Unas cayeron en el camino y los pajaritos se las comieron. Otras cayeron entre piedras y se secaron.","Otras cayeron entre espinos, que no las dejaron crecer.","¡Pero otras cayeron en tierra buena y dieron muchísimo fruto!"],
+"La semilla es la Palabra de Dios. Si tu corazón es tierra buena, escuchas, entiendes y das buenos frutos.",
+"¿Dónde dieron fruto las semillas?",["En la tierra buena","Entre las piedras","En el camino"]);
+
+P("cizana","El trigo y la cizaña","🌿","Mateo 13:24-30","reino",
+["Un hombre sembró trigo bueno en su campo.","De noche, su enemigo vino y sembró cizaña, una hierba mala.","Los trabajadores querían arrancarla, pero el dueño dijo: «Esperen, no vayan a arrancar también el trigo».","En la cosecha separaron todo: el trigo bueno fue guardado en el granero."],
+"Dios es paciente. Al final Él separará lo bueno de lo malo. ¡Escojamos ser trigo bueno!",
+"¿Quién sembró la cizaña?",["El enemigo","El dueño del campo","Los pajaritos"]);
+
+P("mostaza","El grano de mostaza","🌳","Mateo 13:31-32 · Marcos 4:30-32 · Lucas 13:18-19","reino",
+["La semilla de mostaza es chiquitica, ¡casi como un puntico!","Un hombre la sembró en su huerto.","Creció, y creció, y creció hasta ser un árbol grande.","¡Y los pajaritos llegaron a hacer sus nidos en sus ramas!"],
+"El Reino de Dios empieza pequeñito, como tu fe, ¡pero crece hasta volverse enorme!",
+"¿En qué se convirtió la semilla de mostaza?",["En un árbol grande","En una flor pequeña","En una piedra"]);
+
+P("levadura","La levadura","🍞","Mateo 13:33 · Lucas 13:20-21","reino",
+["Una mujer estaba preparando pan.","Tomó un poquito de levadura.","La mezcló con mucha, mucha harina.","¡Y toda la masa creció y se infló!"],
+"Un poquito del amor de Dios puede cambiar todo lo que hay a tu alrededor.",
+"¿Qué hizo la levadura con la masa?",["La hizo crecer","La volvió azul","La congeló"]);
+
+P("tesoro","El tesoro escondido","💎","Mateo 13:44","reino",
+["Un hombre estaba caminando por un campo.","¡De repente encontró un tesoro escondido bajo la tierra!","Muy feliz, fue y vendió todo lo que tenía.","Con ese dinero compró el campo para quedarse con el tesoro."],
+"Conocer a Dios vale más que todos los juguetes y cosas del mundo.",
+"¿Qué hizo el hombre para quedarse con el tesoro?",["Vendió todo y compró el campo","Lo dejó ahí escondido","Se lo regaló al vecino"]);
+
+P("perla","La perla preciosa","🦪","Mateo 13:45-46","reino",
+["Un comerciante buscaba perlas hermosas.","Viajó y viajó por muchos lugares.","Un día encontró una perla preciosa, ¡la mejor de todas!","Vendió todo lo que tenía para comprarla."],
+"El Reino de Dios es lo más valioso que existe. ¡Vale la pena buscarlo con todo el corazón!",
+"¿Qué buscaba el comerciante?",["Perlas hermosas","Manzanas rojas","Zapatos nuevos"]);
+
+P("red","La red de pescar","🎣","Mateo 13:47-50","reino",
+["Unos pescadores lanzaron una red grande al mar.","La red atrapó peces de todas las clases.","Cuando estuvo llena, la sacaron a la orilla y se sentaron.","Guardaron los peces buenos en canastas y apartaron los que no servían."],
+"Al final, Dios separará a los buenos. Por eso vivamos siempre haciendo el bien.",
+"¿Qué guardaron los pescadores en las canastas?",["Los peces buenos","Las piedras","Las algas"]);
+
+P("baul","El dueño de casa y su baúl","🗝️","Mateo 13:52","reino",
+["Jesús habló de un dueño de casa que tenía un baúl lleno de tesoros.","En su baúl había cosas viejas y cosas nuevas.","Cuando alguien lo visitaba, sacaba tesoros de los dos tipos.","Así compartía con todos lo valioso que tenía."],
+"Quien aprende del Reino de Dios comparte lo que sabe: historias antiguas y descubrimientos nuevos.",
+"¿Qué sacaba el dueño de su baúl?",["Cosas nuevas y viejas","Solo arena","Nada"]);
+
+P("semillasola","La semilla que crece sola","🌱","Marcos 4:26-29","reino",
+["Un hombre sembró semillas en la tierra.","Él dormía de noche y se levantaba de día.","Mientras tanto, la semilla crecía sola, ¡y él no sabía cómo!","Primero salió el tallo, luego la espiga, y luego el grano listo para cosechar."],
+"Dios hace crecer las cosas buenas aunque no lo veamos. ¡Hay que tener paciencia!",
+"¿Quién hacía crecer la semilla?",["Dios, aunque el hombre no sabía cómo","Un robot gigante","El vecino"]);
+
+P("lampara","La lámpara encendida","💡","Mateo 5:14-16 · Marcos 4:21-22 · Lucas 8:16","ayudar",
+["Alguien encendió una lámpara en su casa.","¿La escondería debajo de la cama o dentro de un cajón? ¡Claro que no!","La puso en alto, sobre una mesa.","Así alumbró a todos los que estaban en la casa."],
+"Tú eres una luz. Cuando haces cosas buenas, los demás ven el amor de Dios.",
+"¿Dónde se pone una lámpara encendida?",["En alto, para alumbrar a todos","Debajo de la cama","Dentro de un cajón"]);
+
+P("cimientos","La casa sobre la roca","🏠","Mateo 7:24-27 · Lucas 6:46-49","humilde",
+["Un hombre sabio construyó su casa sobre la roca.","Un hombre tonto construyó su casa sobre la arena.","Llegó una gran tormenta con lluvia, ríos crecidos y vientos fuertes.","La casa sobre la roca quedó firme, ¡pero la casa sobre la arena se cayó!"],
+"Escuchar a Jesús y hacer lo que Él dice es como construir tu vida sobre la roca.",
+"¿Qué casa quedó firme en la tormenta?",["La casa sobre la roca","La casa sobre la arena","Ninguna de las dos"]);
+
+P("oveja","La oveja perdida","🐑","Mateo 18:12-14 · Lucas 15:3-7","amor",
+["Un pastor tenía 100 ovejas.","Un día las contó y... ¡solo había 99! Una se había perdido.","Dejó a las 99 y buscó a la perdida por montes y valles.","Cuando la encontró, la cargó feliz en sus hombros e hizo una fiesta con sus amigos."],
+"Para Dios eres importantísimo. Si te alejas, Él te busca con mucho amor.",
+"¿Cuántas ovejas tenía el pastor?",["100","10","3"]);
+
+P("moneda","La moneda perdida","🪙","Lucas 15:8-10","amor",
+["Una mujer tenía 10 monedas de plata.","¡Un día perdió una!","Encendió una lámpara, barrió toda la casa y buscó con mucho cuidado.","Cuando la encontró, llamó a sus amigas: «¡Alégrense conmigo!»"],
+"En el cielo hay una gran fiesta cuando alguien vuelve a Dios.",
+"¿Qué hizo la mujer para encontrar la moneda?",["Encendió una lámpara y barrió","Se fue a dormir","Compró otra moneda"]);
+
+P("prodigo","El hijo pródigo","🐷","Lucas 15:11-32","amor",
+["Un hijo le pidió a su papá su parte de la herencia y se fue lejos a gastarse todo.","Se quedó sin nada y tuvo que cuidar cerdos, ¡con muchísima hambre!","Entonces pensó: «Volveré a casa y le pediré perdón a mi papá».","Su papá lo vio de lejos, corrió, lo abrazó, lo besó ¡e hizo una gran fiesta!"],
+"Dios es como ese papá: siempre nos perdona y nos recibe con un abrazo.",
+"¿Qué hizo el papá cuando vio llegar a su hijo?",["Corrió a abrazarlo","Cerró la puerta","Se fue enojado"]);
+
+P("siervodeudor","El siervo que no perdonó","📜","Mateo 18:23-35","amor",
+["Un siervo le debía muchísimo dinero al rey.","El siervo le rogó, y el rey, con compasión, le perdonó toda la deuda.","Luego ese siervo encontró a un compañero que le debía poquito ¡y no lo quiso perdonar!","Cuando el rey se enteró, se puso muy triste y enojado con él."],
+"Si Dios nos perdona tanto, nosotros también debemos perdonar a los demás.",
+"¿Qué hizo el rey con la gran deuda del siervo?",["La perdonó toda","La duplicó","La guardó en un cajón"]);
+
+P("obreros","Los trabajadores de la viña","🧺","Mateo 20:1-16","amor",
+["El dueño de una viña contrató trabajadores muy temprano en la mañana.","Más tarde contrató a otros, al mediodía a otros, ¡y hasta por la tarde a otros más!","Al final del día, les pagó lo mismo a todos.","Algunos se quejaron, pero el dueño dijo: «¿No puedo ser generoso con lo mío?»"],
+"Dios es generoso con todos. Su amor no se gana: ¡es un regalo!",
+"¿Cuánto les pagó el dueño a los trabajadores?",["Lo mismo a todos","Nada a nadie","Solo a los primeros"]);
+
+P("doshijos","Los dos hijos","👦","Mateo 21:28-32","humilde",
+["Un papá les pidió a sus dos hijos: «Vayan hoy a trabajar a la viña».","El primero dijo: «No quiero»... pero después se arrepintió y fue.","El segundo dijo: «¡Sí, papá!»... pero nunca fue.","Jesús preguntó: «¿Cuál de los dos hizo lo que quería su papá?»"],
+"Obedecer es hacer, no solo decir. ¡Las acciones valen más que las palabras!",
+"¿Cuál de los hijos obedeció?",["El que dijo no, pero sí fue","El que dijo sí, pero no fue","Ninguno de los dos"]);
+
+P("labradores","Los labradores malvados","🧑‍🌾","Mateo 21:33-46 · Marcos 12:1-12 · Lucas 20:9-19","reino",
+["Un señor plantó una viña y se la prestó a unos labradores para que la cuidaran.","En la cosecha envió a sus siervos por los frutos, pero los labradores los trataron muy mal.","Al final envió a su propio hijo, pensando: «A mi hijo sí lo respetarán».","Pero tampoco lo respetaron, y el dueño le entregó la viña a otros que sí dieran fruto."],
+"Dios envió a su Hijo Jesús. Recibámoslo con amor y demos buenos frutos.",
+"¿A quién envió el dueño al final?",["A su propio hijo","A un perro guardián","A nadie"]);
+
+P("banquete","El gran banquete","🎉","Mateo 22:1-14 · Lucas 14:15-24","reino",
+["Un rey preparó una fiesta enorme con comida deliciosa.","Invitó a muchos, pero todos pusieron excusas: «tengo un campo», «compré unos bueyes»...","Entonces el rey dijo: «Vayan a las calles e inviten a todos los que encuentren».","¡La casa se llenó de invitados felices!"],
+"Dios invita a todos a su fiesta. ¡No pongamos excusas para estar con Él!",
+"¿Qué hicieron los primeros invitados?",["Pusieron excusas","Llegaron temprano","Llevaron un pastel"]);
+
+P("diezjovenes","Las diez jóvenes y sus lámparas","🪔","Mateo 25:1-13","listos",
+["Diez jóvenes esperaban al novio para una boda, cada una con su lámpara.","Cinco eran prudentes y llevaron aceite extra. Las otras cinco no llevaron.","El novio tardó mucho y, a medianoche, gritaron: «¡Ya viene el novio!»","Las prudentes entraron a la fiesta; las otras fueron a comprar aceite y llegaron tarde."],
+"Hay que estar siempre listos para Jesús, con el corazón encendido.",
+"¿Qué llevaron las jóvenes prudentes?",["Aceite extra","Un paraguas","Galletas"]);
+
+P("talentos","Los talentos","💰","Mateo 25:14-30","humilde",
+["Un señor se fue de viaje y dejó monedas llamadas talentos: a un siervo 5, a otro 2 y a otro 1.","El de 5 ganó 5 más, y el de 2 ganó 2 más.","El de 1 tuvo miedo y lo enterró en un hueco.","El señor felicitó a los que trabajaron, pero al miedoso le quitó su talento."],
+"Dios te dio talentos: dibujar, cantar, ayudar, aprender... ¡Úsalos y no los escondas!",
+"¿Qué hizo el siervo que tenía 1 talento?",["Lo enterró en un hueco","Lo multiplicó","Compró dulces"]);
+
+P("minas","Las diez monedas","🏅","Lucas 19:11-27","humilde",
+["Un hombre importante se fue lejos para ser nombrado rey.","Antes de irse, le dio una moneda de oro a cada uno de diez siervos.","Al volver, uno había ganado 10 monedas, otro 5... ¡y otro la guardó en un pañuelo!","El rey premió a los siervos fieles dándoles ciudades para cuidar."],
+"Si eres fiel en lo pequeño, Dios te confiará cosas más grandes.",
+"¿Dónde guardó la moneda el siervo perezoso?",["En un pañuelo","En el banco","En un zapato"]);
+
+P("ovejascabras","Las ovejas y las cabras","🐐","Mateo 25:31-46","ayudar",
+["Jesús, como un Rey, separará a las personas como un pastor separa ovejas y cabras.","A los de su derecha les dirá: «Tuve hambre y me dieron de comer; estuve enfermo y me visitaron».","Ellos preguntarán: «Señor, ¿cuándo hicimos eso?»","Y Él responderá: «Cada vez que ayudaron a alguien necesitado, ¡me ayudaron a mí!»"],
+"Cuando ayudas a alguien que lo necesita, ¡estás ayudando a Jesús!",
+"¿A quién ayudamos cuando ayudamos a los necesitados?",["A Jesús","A nadie","Solo a nosotros"]);
+
+P("samaritano","El buen samaritano","🩹","Lucas 10:25-37","ayudar",
+["Un hombre viajaba por un camino y unos ladrones lo dejaron herido.","Pasó un sacerdote y siguió de largo. Luego pasó un levita y tampoco lo ayudó.","Pasó un samaritano, sintió compasión, le curó las heridas y lo llevó a una posada.","Jesús dijo: «Ve y haz tú lo mismo»."],
+"Mi prójimo es cualquier persona que necesita ayuda. ¡Seamos buenos samaritanos!",
+"¿Quién ayudó al hombre herido?",["El samaritano","El sacerdote","Nadie"]);
+
+P("amigo","El amigo a medianoche","🌙","Lucas 11:5-8","orar",
+["A medianoche, un hombre fue a tocar la puerta de su amigo.","Le dijo: «Préstame tres panes, llegó una visita y no tengo nada de comer».","El amigo respondió: «No me molestes, ya estamos todos acostados».","Pero como el hombre siguió insistiendo, el amigo se levantó y le dio lo que necesitaba."],
+"Habla con Dios siempre y no te canses de orar. ¡Él te escucha!",
+"¿Cuántos panes pidió el hombre?",["Tres","Cien","Ninguno"]);
+
+P("ricoinsensato","El rico y sus graneros","🌽","Lucas 12:16-21","humilde",
+["Un hombre rico tuvo una cosecha gigante.","Pensó: «Tumbaré mis graneros y haré unos más grandes para guardarlo todo».","Y se dijo: «Ahora a descansar, comer y divertirme por muchos años».","Pero Dios le dijo: «Esta misma noche termina tu vida. ¿Para quién quedará todo eso?»"],
+"Ser rico para Dios, compartiendo y amando, vale más que guardar muchas cosas.",
+"¿Qué quería construir el hombre rico?",["Graneros más grandes","Un parque","Un barco"]);
+
+P("vigilantes","Los siervos vigilantes","🔦","Lucas 12:35-38","listos",
+["Unos siervos esperaban a su señor, que volvía de una boda.","Tenían sus lámparas encendidas y estaban vestidos y listos.","No sabían a qué hora llegaría, ¡podía ser muy tarde en la noche!","Cuando llegó y tocó, le abrieron enseguida, y él mismo los sentó a la mesa y los sirvió."],
+"Vivamos cada día listos y felices, esperando a Jesús.",
+"¿Cómo tenían sus lámparas los siervos?",["Encendidas","Apagadas","Rotas"]);
+
+P("mayordomo","El mayordomo fiel","🔑","Mateo 24:45-51 · Lucas 12:42-48","listos",
+["Un señor puso a un mayordomo a cargo de toda su casa.","Le pidió repartir la comida a todos a su tiempo.","El mayordomo fiel cuidó a todos, aunque el señor no lo estaba mirando.","Cuando el señor volvió, lo felicitó y le encargó todo lo que tenía."],
+"Haz lo correcto siempre, ¡aunque nadie te esté mirando!",
+"¿Qué hizo el mayordomo fiel?",["Cuidó a todos","Se comió toda la comida","Se quedó dormido"]);
+
+P("higuera","La higuera sin fruto","🪴","Lucas 13:6-9","amor",
+["Un hombre tenía una higuera sembrada en su viña.","Durante tres años buscó higos en ella... ¡y nada!","Dijo: «Córtenla». Pero el jardinero respondió: «Déjela un año más; yo la abonaré y la cuidaré».","Así la higuera tuvo una nueva oportunidad de dar fruto."],
+"Dios es paciente y nos da nuevas oportunidades para cambiar y dar buenos frutos.",
+"¿Qué pidió el jardinero?",["Un año más para cuidarla","Cortarla ya mismo","Pintarla de colores"]);
+
+P("asientos","Los primeros puestos","🪑","Lucas 14:7-11","humilde",
+["Jesús vio que en una fiesta todos querían sentarse en los mejores puestos.","Dijo: «Cuando te inviten, no te sientes en el primer lugar».","Porque puede llegar alguien más importante y te pedirán que te cambies, ¡qué vergüenza!","«Mejor siéntate atrás, y el que te invitó te dirá: Amigo, ven más adelante»."],
+"Ser humilde es no creerse más que los demás. Dios ama los corazones humildes.",
+"¿Dónde dijo Jesús que es mejor sentarse?",["En el último lugar","En el primer lugar","En el piso de la cocina"]);
+
+P("torre","La torre y el rey","🏰","Lucas 14:28-33","humilde",
+["Si alguien quiere construir una torre, primero se sienta a hacer cuentas.","Así sabe si tiene suficiente para terminarla.","Si no, la deja a medias y todos se burlan diciendo: «¡Empezó y no pudo terminar!»","Así también, un rey piensa muy bien antes de ir a una batalla."],
+"Seguir a Jesús es una decisión importante: ¡hay que pensarla bien y darlo todo!",
+"¿Qué hace primero quien quiere construir una torre?",["Hacer cuentas","Pintar la puerta","Irse a dormir"]);
+
+P("administrador","El administrador astuto","📒","Lucas 16:1-13","humilde",
+["Un administrador iba a perder su trabajo por malgastar las cosas de su señor.","Pensó rápido y llamó a las personas que le debían a su señor.","A cada una le rebajó la deuda para hacerse amigos.","Jesús enseñó que nadie puede servir a Dios y al dinero al mismo tiempo."],
+"Usa lo que tienes con sabiduría y para hacer el bien. ¡Dios siempre es primero!",
+"Según Jesús, ¿a qué no podemos servir al mismo tiempo que a Dios?",["Al dinero","Al sol","A la lluvia"]);
+
+P("lazaro","El rico y Lázaro","🐕","Lucas 16:19-31","ayudar",
+["Había un hombre rico que se vestía muy elegante y hacía banquetes todos los días.","En su puerta estaba Lázaro, un hombre pobre y enfermo, que deseaba comer las migajas de su mesa.","Cuando Lázaro murió, los ángeles lo llevaron junto a Abraham, a un lugar de consuelo.","El rico, en cambio, se dio cuenta demasiado tarde de que debió ayudar."],
+"No ignoremos a quien sufre cerca de nosotros. ¡Compartamos lo que tenemos!",
+"¿Cómo se llamaba el hombre pobre?",["Lázaro","Pedro","Juan"]);
+
+P("siervohumilde","El siervo humilde","🧹","Lucas 17:7-10","humilde",
+["Un siervo llegó cansado de arar el campo y cuidar las ovejas.","Luego preparó la comida y le sirvió a su señor.","No pidió premios ni aplausos por hacer su trabajo.","Dijo: «Solo hice lo que debía hacer»."],
+"Servimos a Dios con alegría, sin presumir ni esperar premios.",
+"¿Qué dijo el siervo humilde?",["Solo hice lo que debía hacer","¡Quiero un premio ya!","No quiero trabajar"]);
+
+P("viuda","La viuda que no se rindió","⚖️","Lucas 18:1-8","orar",
+["En una ciudad había un juez que no respetaba a nadie.","Una viuda iba una y otra vez a pedirle: «¡Ayúdame, hazme justicia!»","Al principio él no quería, pero ella insistió tanto, tanto...","...que al final el juez la ayudó. ¡Cuánto más nos escuchará Dios, que nos ama!"],
+"Ora siempre y no te rindas. Dios escucha a sus hijos.",
+"¿Qué hacía la viuda?",["Insistía una y otra vez","Se rendía enseguida","Se escondía"]);
+
+P("fariseo","El fariseo y el publicano","🙏","Lucas 18:9-14","orar",
+["Dos hombres fueron al templo a orar.","El fariseo oraba presumiendo: «Gracias, Dios, porque soy mejor que los demás».","El publicano, desde atrás y con la cabeza baja, dijo: «Dios, ten compasión de mí, que soy pecador».","Jesús dijo que el publicano volvió a casa perdonado por Dios."],
+"Dios escucha a los humildes que reconocen sus errores.",
+"¿A quién escuchó y perdonó Dios?",["Al publicano humilde","Al que presumía","A ninguno"]);
+
+P("deudores","Los dos deudores","💵","Lucas 7:41-43","amor",
+["Un prestamista tenía dos personas que le debían dinero.","Una le debía 500 monedas y la otra, 50.","Ninguna podía pagar, ¡y él les perdonó la deuda a las dos!","Jesús preguntó: «¿Cuál lo amará más?». Y le respondieron: «Aquel a quien le perdonó más»."],
+"Cuando entendemos cuánto nos perdona Dios, ¡lo amamos muchísimo!",
+"¿Cuánto debía el primer deudor?",["500 monedas","5 monedas","Nada"]);
+
+P("odres","El parche y las bolsas nuevas","🧥","Mateo 9:16-17 · Marcos 2:21-22 · Lucas 5:36-39","reino",
+["Nadie pone un parche de tela nueva en una ropa vieja, porque se rompe más.","Tampoco se echa jugo de uva nuevo en bolsas de cuero viejas.","¡Las bolsas viejas se revientan y se pierde todo!","Lo nuevo se guarda en bolsas nuevas, y así todo se conserva."],
+"Jesús trae algo nuevo. Abramos el corazón para recibirlo de verdad.",
+"¿Dónde se guarda el jugo nuevo?",["En bolsas nuevas","En bolsas viejas","En los zapatos"]);
+
+P("higuerabrota","La higuera que brota","🍃","Mateo 24:32-35 · Marcos 13:28-31 · Lucas 21:29-33","listos",
+["Jesús dijo: «Miren la higuera».","«Cuando le salen ramitas tiernas y hojas nuevas...»","«...ustedes saben que el verano está cerca».","Así también, cuando veamos las señales, sabremos que Él viene pronto."],
+"Estemos atentos y listos. ¡Las palabras de Jesús nunca pasarán!",
+"¿Qué anuncian las hojas nuevas de la higuera?",["Que el verano está cerca","Que va a nevar","Que ya es de noche"]);
+
+P("ladron","El ladrón en la noche","🌃","Mateo 24:42-44 · Lucas 12:39-40","listos",
+["Si el dueño de una casa supiera a qué hora viene un ladrón...","...se quedaría despierto vigilando.","Y no dejaría que nadie entrara a su casa.","Jesús dijo: «Estén preparados, porque yo vendré a la hora que menos lo esperan»."],
+"No sabemos cuándo vendrá Jesús, ¡por eso vivimos listos todos los días!",
+"¿Qué haría el dueño si supiera la hora?",["Quedarse despierto vigilando","Irse de viaje","Dejar la puerta abierta"]);
+
+P("buenpastor","El buen pastor","🐏","Juan 10:1-18","amor",
+["Jesús dijo: «Yo soy el buen pastor».","Sus ovejas conocen su voz y lo siguen.","Él las llama a cada una por su nombre, y cuando viene el lobo, no huye: las cuida.","El buen pastor da su vida por sus ovejas."],
+"Jesús te conoce por tu nombre, te cuida y te ama muchísimo.",
+"¿Quién es el buen pastor?",["Jesús","El lobo","Un rey lejano"]);
+
+P("vid","La vid y las ramas","🍇","Juan 15:1-8","reino",
+["Jesús dijo: «Yo soy la vid y ustedes son las ramas».","Una rama pegada a la planta recibe su savia y da uvas.","Si la rama se separa, se seca y no da fruto.","¡Si estamos unidos a Jesús, daremos muchísimo fruto!"],
+"Mantente unido a Jesús orando y escuchando su Palabra.",
+"¿Qué le pasa a la rama que se separa de la vid?",["Se seca","Da más uvas","Se vuelve de oro"]);
+
+P("fuerte","El hombre fuerte","💪","Mateo 12:29 · Marcos 3:27 · Lucas 11:21-22","reino",
+["Un hombre fuerte y armado cuidaba su casa.","Nadie podía entrar a quitarle sus cosas.","Pero llegó alguien más fuerte que él y lo venció.","Jesús es el más fuerte de todos: ¡Él vence todo el mal!"],
+"Con Jesús no hay que tener miedo: Él es más fuerte que cualquier mal.",
+"¿Quién es más fuerte que todo el mal?",["Jesús","Un gigante","El hombre fuerte"]);
+
+/* ======================= ESTADO ======================= */
+/* Cada usuario tiene su propio progreso (estrellas, XP, huerto, trofeos, ajustes) */
+const KEY=()=>'mostazaOS_u_'+(USER?USER.usuario:'_')+'_v1';
+const LEGACY_KEY='mostazaOS_ethan_v1';   // progreso de antes de la implementación multiusuario
+const DEF={xp:0,stars:0,seeds:3,read:{},quizBest:0,games:{memoria:0,ordena:0,sopa:0,oveja:0},harvest:0,art:0,spins:0,ach:{},
+  garden:Array.from({length:12},()=>({v:null,st:0})),set:{sound:true,auto:false,wall:0,big:false}};
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+let S=fresh();
+function load(){
+  try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY())||'{}'))}catch(e){S=fresh()}
+  S.games=Object.assign({},DEF.games,S.games);S.set=Object.assign({},DEF.set,S.set);
+  if(!Array.isArray(S.garden)||S.garden.length!==12)S.garden=fresh().garden;
+}
+function save(){if(!USER)return;try{localStorage.setItem(KEY(),JSON.stringify(S))}catch(e){}}
+const nRead=()=>PAR.filter(p=>S.read[p.id]).length;
+const LV=['Semillita','Brotecito','Plantita','Hojita Verde','Arbolito','Árbol Frutal','Pastorcito','Sembrador','Sabio del Reino','Amigo de Jesús','Maestro de Parábolas'];
+const XPL=120;
+const level=()=>Math.min(LV.length,Math.floor(S.xp/XPL)+1);
+
+/* ======================= SONIDO 8-BIT ======================= */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.1,type='square',t0=0,vol=.06){const a=ac();if(!a||!S.set.sound)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.03)}catch(e){}}
+const SFX={click:[[660,.05]],open:[[523,.06],[784,.09,.06]],good:[[523,.08],[659,.08,.08],[784,.14,.16]],bad:[[220,.14,0,'sawtooth'],[170,.2,.12,'sawtooth']],
+  coin:[[988,.06],[1319,.16,.06]],lvl:[[523,.1],[659,.1,.1],[784,.1,.2],[1047,.32,.3]],flip:[[440,.05,0,'triangle']],pop:[[880,.06,0,'triangle'],[1175,.06,.05,'triangle']]};
+function sfx(k){(SFX[k]||SFX.click).forEach(([f,d,t=0,ty='square'])=>tone(f,d,ty,t))}
+
+/* ======================= VOZ ======================= */
+function speak(t){
+  try{
+    if(!('speechSynthesis' in window)){toast('🔇','Este navegador no puede leer en voz alta','var(--tomate)');return}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,'').replace(/\p{Extended_Pictographic}/gu,''));
+    u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=.9;u.pitch=1.1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ======================= AVISOS / CONFETI ======================= */
+function toast(e,t,c){const d=document.createElement('div');d.className='toast';d.style.setProperty('--c',c||'var(--lechuga)');d.innerHTML=`<span class="te">${e}</span><span>${t}</span>`;$('#toasts').appendChild(d);setTimeout(()=>d.classList.add('out'),2700);setTimeout(()=>d.remove(),3200)}
+function confetti(n=40){const F=['🍓','🍌','🍇','🥕','🍉','🍊','🍏','🌽','🍒','⭐','🥝','🍍'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='conf';s.textContent=F[rnd(F.length)];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=Math.random()*.5+'s';s.style.fontSize=(18+rnd(22))+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),4600)}}
+
+/* ======================= RECOMPENSAS ======================= */
+function addXP(n,why){
+  const before=level();S.xp+=n;toast('✨',`+${n} XP${why?' · '+why:''}`,'var(--uva)');
+  const after=level();
+  if(after>before)setTimeout(()=>{sfx('lvl');confetti(60);toast('🎉',`¡SUBISTE AL NIVEL ${after}! Ahora eres «${LV[after-1]}»`,'var(--zanahoria)');mosti(`¡Wow, ${NM()}! Ahora eres ${LV[after-1]} 🎉 ¡Sigue así!`)},500);
+  save();updHUD();checkAch();refresh(['perfil']);
+}
+function addStars(n){S.stars+=n;save();updHUD()}
+function addSeeds(n){S.seeds+=n;toast('🌱',`+${n} semilla${n>1?'s':''} para tu huerto`,'var(--aguacate)');save();updHUD()}
+
+const ACH=[
+  {id:'p1',e:'📖',t:'Primera Semilla',d:'Aprende tu primera parábola',f:()=>nRead()>=1},
+  {id:'p5',e:'🌿',t:'Brote Curioso',d:'Aprende 5 parábolas',f:()=>nRead()>=5},
+  {id:'p10',e:'🪴',t:'Plantita Sabia',d:'Aprende 10 parábolas',f:()=>nRead()>=10},
+  {id:'p20',e:'🌳',t:'Árbol Fuerte',d:'Aprende 20 parábolas',f:()=>nRead()>=20},
+  {id:'p30',e:'🐦',t:'Nido de Pajaritos',d:'Aprende 30 parábolas',f:()=>nRead()>=30},
+  {id:'pall',e:'👑',t:'Maestro de Parábolas',d:'¡Aprende las 43 parábolas!',f:()=>nRead()>=PAR.length},
+  {id:'quiz10',e:'🍎',t:'Trivia Perfecta',d:'Saca 10 de 10 en Trivia Frutal',f:()=>S.quizBest>=10},
+  {id:'mem',e:'🍒',t:'Memoria de Elefante',d:'Gana un juego de Parejas',f:()=>S.games.memoria>=1},
+  {id:'ord5',e:'🧩',t:'Cuentacuentos',d:'Ordena 5 historias',f:()=>S.games.ordena>=5},
+  {id:'sopa',e:'🔤',t:'Detective de Letras',d:'Termina una sopa de letras',f:()=>S.games.sopa>=1},
+  {id:'oveja',e:'🐑',t:'Pastorcito Valiente',d:'Encuentra la oveja en las 5 rondas',f:()=>S.games.oveja>=1},
+  {id:'cosecha',e:'🥕',t:'Granjero Feliz',d:'Cosecha 5 frutos en tu huerto',f:()=>S.harvest>=5},
+  {id:'arte',e:'🎨',t:'Pequeño Artista',d:'Guarda un dibujo en la Pizarra',f:()=>S.art>=1},
+  {id:'ruleta',e:'🎡',t:'¡A Girar!',d:'Gira la ruleta de parábolas',f:()=>S.spins>=1},
+  {id:'lvl5',e:'🚀',t:'Nivel 5',d:'Llega al nivel 5',f:()=>level()>=5},
+  ...Object.entries(CATS).map(([k,c])=>({id:'cat_'+k,e:c.e,t:'Experto en '+c.n,d:'Aprende todas las de «'+c.n+'»',f:()=>PAR.filter(p=>p.c===k).every(p=>S.read[p.id])}))
+];
+function checkAch(){
+  let any=false,delay=700;
+  ACH.forEach(a=>{if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();any=true;S.stars++;setTimeout(()=>{sfx('lvl');toast(a.e,`¡NUEVO TROFEO! ${a.t} (+1 ⭐)`,'var(--mango)')},delay);delay+=700}});
+  if(any){save();updHUD();refresh(['trofeos','perfil'])}
+}
+
+/* ======================= HUD ======================= */
+function updHUD(){
+  const L=level();$('#hLv').textContent=L;$('#hLn').textContent=LV[L-1];
+  $('#hXp').style.width=(L>=LV.length?100:(S.xp%XPL)/XPL*100)+'%';
+  $('#hSt').textContent=S.stars;$('#hSe').textContent=S.seeds;$('#hTr').textContent=Object.keys(S.ach).length;
+}
+function clock(){const d=new Date();$('#clock').innerHTML=d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})+'<br>'+d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})}
+
+/* ======================= MOSTI (mascota) ======================= */
+const TIPS=[
+  '¡Hola, {n}! Soy Mosti, una semillita de mostaza 🌱. ¡Abre el Parabolario 📚 para empezar!',
+  'Jesús contaba parábolas: historias sencillas con un mensaje gigante 💡',
+  'Cada parábola que aprendes te da ⭐, XP y una semilla 🌱 para tu huerto.',
+  '¿Sabías que la semilla de mostaza es chiquitica pero se vuelve un árbol? 🌳 ¡Como yo!',
+  '¿No sabes cuál leer? ¡Gira la Ruleta 🎡!',
+  'En el Mapa Aventura 🗺️ puedes ver tu camino hacia el Reino 🏰',
+  'Toca el botón 🔊 en los cuentos y te los leo en voz alta.',
+  'Las parábolas están en los Evangelios: Mateo, Marcos, Lucas y Juan 📖',
+  '¡Juega a Busca la Oveja 🐑 y sé un buen pastor como Jesús!',
+  'Riega tu huerto 💧 y cosecha frutas para ganar estrellas ⭐',
+  'Recuerda: Dios te ama muchísimo, ¡como el papá del hijo pródigo! ❤️',
+  'Dibuja tu parábola favorita en la Pizarra 🎨'
+];
+let tipI=0;
+function mosti(t,ms=6500){const b=$('#mostiB');b.textContent=t.replace(/\{n\}/g,NM());b.classList.add('show');clearTimeout(mosti.tm);mosti.tm=setTimeout(()=>b.classList.remove('show'),ms)}
+
+/* ======================= APLICACIONES ======================= */
+const APPS={
+  biblio:{name:'Parabolario',icon:'📚',color:'var(--lechuga)',w:860,h:620,render:rBiblio},
+  mapa:{name:'Mapa Aventura',icon:'🗺️',color:'var(--zanahoria)',w:620,h:620,render:rMapa},
+  quiz:{name:'Trivia Frutal',icon:'🍎',color:'var(--tomate)',w:680,h:600,render:rQuiz},
+  memoria:{name:'Parejas',icon:'🍒',color:'var(--sandia)',w:720,h:560,render:rMem},
+  ordena:{name:'Ordena la Historia',icon:'🧩',color:'var(--arandano)',w:680,h:600,render:(b)=>rOrd(b)},
+  sopa:{name:'Sopa de Letras',icon:'🔤',color:'var(--uva)',w:760,h:620,render:rSopa},
+  oveja:{name:'Busca la Oveja',icon:'🐑',color:'var(--aguacate)',w:760,h:580,render:rOveja},
+  huerto:{name:'Mi Huerto',icon:'🥕',color:'var(--papa)',w:680,h:620,render:rHuerto},
+  ruleta:{name:'Ruleta',icon:'🎡',color:'var(--mango)',w:520,h:640,render:rRuleta},
+  pizarra:{name:'Pizarra',icon:'🎨',color:'var(--sandia)',w:860,h:640,render:rPiz},
+  trofeos:{name:'Trofeos',icon:'🏆',color:'var(--mango)',w:720,h:580,render:rTrof},
+  perfil:{name:'Mi Perfil',icon:'🧒',color:'var(--arandano)',w:640,h:600,render:rPerfil},
+  ajustes:{name:'Ajustes',icon:'⚙️',color:'var(--berenjena)',w:620,h:600,render:rAjustes},
+  usuarios:{name:'Usuarios',icon:'👨‍👩‍👧',color:'var(--arandano)',w:880,h:620,render:rUsuarios},
+  lector:{name:'Cuento',icon:'📖',color:'var(--lechuga)',w:760,h:600,render:rLector,hidden:true}
+};
+/* Apps que puede usar el rol del usuario conectado */
+const myApps=()=>!USER?[]:Object.keys(APPS).filter(k=>USER.rol==='admin'?true:USER.rol==='usuario'?k!=='usuarios':GUEST_APPS.includes(k));
+const canOpen=id=>myApps().includes(id);
+const WINS={};let Z=100,activeId=null;
+const isMobile=()=>innerWidth<760;
+
+function openApp(id,arg){
+  if(!APPS[id])return;
+  if(!canOpen(id)){sfx('bad');toast('🔒',`Tu cuenta no puede abrir ${APPS[id].name}`,'var(--tomate)');return}
+  sfx('open');closeStart();
+  const A=APPS[id];let w=WINS[id];
+  if(w){w.el.classList.remove('min');focusWin(w);if(arg!==undefined||id==='lector')A.render(w.body,arg,w);return w}
+  const el=document.createElement('div');el.className='win';
+  const n=Object.keys(WINS).length;
+  const W=Math.min(A.w||720,innerWidth-24),H=Math.min(A.h||560,innerHeight-130);
+  el.style.width=W+'px';el.style.height=H+'px';
+  el.style.left=Math.max(8,(innerWidth-W)/2+(n%5)*26-50)+'px';
+  el.style.top=Math.max(58,(innerHeight-H)/2+(n%5)*20-30)+'px';
+  el.style.setProperty('--wc',A.color);
+  if(isMobile())el.classList.add('maxed');
+  el.innerHTML=`<div class="wbar"><span class="wic">${A.icon}</span><span class="wt">${A.name}</span><div class="wbtns"><button class="wb b-min" title="Minimizar">_</button><button class="wb b-max" title="Agrandar">□</button><button class="wb b-cls" title="Cerrar">✕</button></div></div><div class="wbody"></div>`;
+  $('#desk').appendChild(el);
+  w={id,el,body:$('.wbody',el)};WINS[id]=w;
+  const bar=$('.wbar',el);
+  $('.b-cls',el).onclick=()=>closeWin(id);
+  $('.b-min',el).onclick=()=>{sfx('click');el.classList.add('min');activeId=null;renderTask()};
+  const toggleMax=()=>{sfx('click');el.classList.toggle('maxed');if(id==='mapa')A.render(w.body,undefined,w)};
+  $('.b-max',el).onclick=toggleMax;
+  bar.ondblclick=e=>{if(!e.target.closest('.wb')&&!isMobile())toggleMax()};
+  el.addEventListener('pointerdown',()=>{if(activeId!==id)focusWin(w)},true);
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.wb')||el.classList.contains('maxed'))return;
+    const r=el.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    try{bar.setPointerCapture(e.pointerId)}catch(_){}
+    bar.style.cursor='grabbing';
+    const mv=ev=>{el.style.left=Math.min(innerWidth-90,Math.max(-r.width+110,ev.clientX-ox))+'px';el.style.top=Math.min(innerHeight-110,Math.max(52,ev.clientY-oy))+'px'};
+    const up=()=>{bar.style.cursor='';bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  });
+  focusWin(w);
+  A.render(w.body,arg,w);
+  return w;
+}
+function focusWin(w){w.el.style.zIndex=++Z;$$('.win').forEach(x=>x.classList.toggle('focus',x===w.el));activeId=w.id;renderTask()}
+function closeWin(id){const w=WINS[id];if(!w)return;sfx('click');if(id==='lector'){try{speechSynthesis.cancel()}catch(e){}}w.el.classList.add('closing');setTimeout(()=>w.el.remove(),180);delete WINS[id];if(activeId===id)activeId=null;renderTask()}
+function closeAll(){Object.keys(WINS).forEach(id=>{WINS[id].el.remove();delete WINS[id]});activeId=null;renderTask()}
+function refresh(ids){ids.forEach(id=>{const w=WINS[id];if(w)APPS[id].render(w.body,undefined,w)})}
+function renderTask(){
+  $('#tbtns').innerHTML=Object.values(WINS).map(w=>`<button class="tb ${w.id===activeId&&!w.el.classList.contains('min')?'act':''}" data-id="${w.id}" style="--c:${APPS[w.id].color}">${APPS[w.id].icon} <span>${APPS[w.id].name}</span></button>`).join('');
+}
+$('#tbtns').onclick=e=>{const b=e.target.closest('.tb');if(!b)return;const w=WINS[b.dataset.id];sfx('click');
+  if(w.el.classList.contains('min')){w.el.classList.remove('min');focusWin(w)}else if(activeId===w.id){w.el.classList.add('min');activeId=null;renderTask()}else focusWin(w)};
+
+/* ---------- escritorio, menú inicio ---------- */
+function iconHTML(id){const A=APPS[id];return `<button class="dicon" data-app="${id}" style="--c:${A.color}"><div class="tile">${A.icon}</div><span>${A.name}</span></button>`}
+function buildDesk(){
+  const ids=Object.keys(APPS).filter(k=>!APPS[k].hidden&&canOpen(k));
+  $('#icons').innerHTML=ids.map(iconHTML).join('');
+  $('#startm').innerHTML=`<div class="smhead"><div class="avatar">🧒</div><div><h3>¡HOLA, ${NM().toUpperCase()}!</h3><div id="smlv"></div></div></div><div class="smgrid">${ids.map(iconHTML).join('')}</div><div class="smfoot"><button class="btn sm" style="--c:var(--arandano)" id="smhelp">🌱 Consejo de Mosti</button><button class="btn sm" style="--c:var(--tomate)" id="logout">🔒 Cerrar sesión</button></div>`;
+  $$('.dicon').forEach(d=>d.onclick=()=>openApp(d.dataset.app));
+  $('#logout').onclick=logout;
+  $('#smhelp').onclick=()=>{closeStart();tipI=(tipI+1)%TIPS.length;mosti(TIPS[tipI])};
+  const deco=['🍓','🍌','🥕','🍇','🥦','🍉','🍍','🌽','🍒','🍋','🍆','🍊'];
+  $('#deco').innerHTML=deco.map((e,i)=>`<span style="left:${8+((i*37)%84)}%;top:${12+((i*53)%72)}%;font-size:${30+(i%4)*10}px;animation-delay:${i*.4}s">${e}</span>`).join('');
+}
+function closeStart(){$('#startm').classList.remove('open')}
+$('#startbtn').onclick=e=>{e.stopPropagation();sfx('click');const m=$('#startm');m.classList.toggle('open');if(m.classList.contains('open'))$('#smlv').textContent=`Nivel ${level()} · ${LV[level()-1]}`};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startm')&&!e.target.closest('#startbtn'))closeStart()});
+$('#huser').onclick=()=>openApp('perfil');
+$('#hout').onclick=()=>logout();
+$('#mosti').onclick=()=>{sfx('pop');tipI=(tipI+1)%TIPS.length;mosti(TIPS[tipI])};
+function applySet(){$('#wall').className='wall wall'+S.set.wall;document.body.classList.toggle('big',!!S.set.big)}
+
+/* ======================= 📚 PARABOLARIO ======================= */
+let bCat='all',bQ='';
+function rBiblio(b){
+  const n=nRead();
+  b.innerHTML=`<div class="pad"><div class="bhead"><div><h2 class="px">📚 PARABOLARIO</h2><p>¡Has aprendido <b>${n}</b> de <b>${PAR.length}</b> parábolas de Jesús!</p></div><div class="prog"><i style="width:${n/PAR.length*100}%"></i></div></div>
+  <div class="bfil"><input class="search" placeholder="🔍 Buscar una parábola..."><div class="chips">${['all',...Object.keys(CATS)].map(k=>`<button class="chip ${bCat===k?'on':''}" data-k="${k}" style="--c:${k==='all'?'#2A1A3A':CATS[k].c}">${k==='all'?'🌈 Todas':CATS[k].e+' '+CATS[k].n}</button>`).join('')}</div></div>
+  <div class="pgrid"></div></div>`;
+  const g=$('.pgrid',b),inp=$('.search',b);inp.value=bQ;
+  const draw=()=>{const q=norm(bQ);const L=PAR.filter(p=>(bCat==='all'||p.c===bCat)&&(!q||norm(p.t+' '+p.ref).includes(q)));
+    g.innerHTML=L.map(p=>`<button class="pcard ${S.read[p.id]?'done':''}" data-id="${p.id}" style="--c:${CATS[p.c].c}"><span class="pe">${p.e}</span><span class="pt">${p.t}</span><span class="pr">${p.ref.split(' · ')[0]}</span>${S.read[p.id]?'<span class="pstar">⭐</span>':''}</button>`).join('')||'<p class="empty">🤔 No encontré esa parábola. ¡Intenta con otra palabra!</p>'};
+  draw();
+  inp.oninput=()=>{bQ=inp.value;draw()};
+  $$('.chip',b).forEach(c=>c.onclick=()=>{bCat=c.dataset.k;sfx('click');$$('.chip',b).forEach(x=>x.classList.toggle('on',x===c));draw()});
+  g.onclick=e=>{const c=e.target.closest('.pcard');if(c)openApp('lector',c.dataset.id)};
+}
+
+/* ======================= 📖 LECTOR DE CUENTOS ======================= */
+function rLector(b,pid,w){
+  if(!pid)pid=w.pid||PAR[0].id;w.pid=pid;
+  const p=PAR.find(x=>x.id===pid)||PAR[0],C=CATS[p.c],N=p.s.length,total=N+3;
+  w.el.style.setProperty('--wc',C.c);$('.wt',w.el).textContent=p.t;$('.wic',w.el).textContent=p.e;
+  let pg=0,solved=false;const opts=shuffle(p.o.map((t,i)=>({t,ok:i===0})));
+  b.innerHTML=`<div class="reader"><div class="rstage"></div><div class="rnav"><button class="btn rprev" style="--c:var(--arandano)">◀</button><div class="dots">${'<i></i>'.repeat(total)}</div><button class="btn rsp" style="--c:var(--uva)" title="Escuchar">🔊</button><button class="btn rnext" style="--c:var(--lechuga)">▶</button></div></div>`;
+  const st=$('.rstage',b);
+  const anims=['bounce','wiggle','swing','bounce'];
+  const txt=()=>pg===0?p.t+'.':pg<=N?p.s[pg-1]:pg===N+1?'¿Qué nos enseña? '+p.l:p.q+' '+opts.map(o=>o.t).join('. ');
+  function draw(){
+    $$('.dots i',b).forEach((d,i)=>d.className=i===pg?'on':(i<pg?'past':''));
+    $('.rprev',b).disabled=pg===0;$('.rnext',b).disabled=pg===total-1;
+    let h;
+    if(pg===0)h=`<div class="cover"><div class="bigE bounce">${p.e}</div><h2 class="px">${p.t}</h2><span class="chip on" style="--c:${C.c}">${C.e} ${C.n}</span><p class="ref">📖 ${p.ref}</p>${S.read[p.id]?'<p class="badge">⭐ ¡Ya la aprendiste!</p>':''}<p class="hint">Toca ▶ para empezar la historia</p></div>`;
+    else if(pg<=N)h=`<div class="spage"><div class="ptag px">PARTE ${pg} DE ${N}</div><div class="bigE ${anims[(pg-1)%4]}">${p.e}</div><p class="stxt">${p.s[pg-1]}</p></div>`;
+    else if(pg===N+1)h=`<div class="spage"><div class="ptag px">💡 ¿QUÉ NOS ENSEÑA?</div><div class="bigE wiggle">💡</div><p class="stxt lesson">${p.l}</p></div>`;
+    else h=`<div class="spage"><div class="ptag px">🎯 RETO FINAL</div><p class="stxt q">${p.q}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}" style="--c:${FRUITC[i]}">${['🍎','🥕','🍇'][i]} ${o.t}</button>`).join('')}</div><div class="qres"></div></div>`;
+    st.innerHTML=h;st.classList.remove('pageIn');void st.offsetWidth;st.classList.add('pageIn');st.scrollTop=0;
+    if(pg===total-1)$$('.opt',st).forEach(bt=>bt.onclick=()=>answer(bt));
+    if(S.set.auto)speak(txt());
+  }
+  function answer(bt){
+    if(solved)return;const o=opts[+bt.dataset.i];
+    if(!o.ok){bt.classList.add('wrong');bt.disabled=true;sfx('bad');$('.qres',st).innerHTML='<p class="try">¡Casi! Inténtalo otra vez 💪</p>';return}
+    solved=true;$$('.opt',st).forEach(x=>x.disabled=true);bt.classList.add('right');sfx('good');confetti(45);
+    const first=!S.read[p.id];
+    if(first){S.read[p.id]=Date.now();addStars(1);addXP(20,'¡Parábola aprendida!');addSeeds(1)}else addXP(3,'¡Buen repaso!');
+    const nx=PAR.find(x=>!S.read[x.id]);
+    $('.qres',st).innerHTML=`<div class="win-msg center"><b>🎉 ¡CORRECTO, ${NM().toUpperCase()}!</b><p>${first?'Ganaste ⭐ 1 estrella, ✨ 20 XP y 🌱 1 semilla':'¡Excelente repaso!'}</p><div class="row">${nx?`<button class="btn bn" style="--c:var(--lechuga)">Siguiente: ${nx.e} ${nx.t} ➜</button>`:'<p><b>👑 ¡Aprendiste TODAS las parábolas!</b></p>'}<button class="btn bb" style="--c:var(--zanahoria)">📚 Parabolario</button></div></div>`;
+    if(nx)$('.bn',st).onclick=()=>rLector(b,nx.id,w);
+    $('.bb',st).onclick=()=>openApp('biblio');
+    refresh(['biblio','mapa','huerto','trofeos','perfil']);
+    if(first)mosti(['¡Muy bien! 🌟 Ya puedes sembrar una semilla nueva en tu huerto 🥕','¡Increíble, {n}! Cada parábola te hace más sabio 🦉','¡Así se hace! Tu árbol de mostaza está creciendo 🌳'][rnd(3)]);
+  }
+  $('.rprev',b).onclick=()=>{if(pg>0){pg--;sfx('flip');draw()}};
+  $('.rnext',b).onclick=()=>{if(pg<total-1){pg++;sfx('flip');draw()}};
+  $('.rsp',b).onclick=()=>speak(txt());
+  draw();
+}
+
+/* ======================= 🍎 TRIVIA ======================= */
+function rQuiz(b){
+  b.innerHTML=`<div class="pad gamestart center"><div class="bigE bounce">🍎</div><h2 class="px">TRIVIA FRUTAL</h2><p>10 preguntas sobre las parábolas de Jesús.<br>Tienes 3 vidas: 🍓🍓🍓</p><p>Tu mejor puntaje: <b>${S.quizBest}/10</b></p><button class="bigbtn go">¡JUGAR!</button></div>`;
+  $('.go',b).onclick=play;
+  function play(){
+    sfx('open');
+    const Q=shuffle(PAR).slice(0,10).map((p,k)=>{
+      if(k%2===0){const others=shuffle(PAR.filter(x=>x.id!==p.id)).slice(0,2);return{e:p.e,q:'¿Qué parábola es esta?',opts:shuffle([{t:p.t,ok:1},...others.map(o=>({t:o.t,ok:0}))])}}
+      return{e:p.e,q:p.q,opts:shuffle(p.o.map((t,j)=>({t,ok:j===0})))}});
+    let i=0,score=0,lives=3;
+    function draw(){const q=Q[i];
+      b.innerHTML=`<div class="pad quiz"><div class="qtop"><span class="px">PREGUNTA ${i+1}/10</span><span class="lives">${'🍓'.repeat(lives)}${'🖤'.repeat(3-lives)}</span><span class="px">⭐ ${score}</span></div><div class="qbar"><i style="width:${i*10}%"></i></div><div class="bigE bounce">${q.e}</div><p class="stxt q">${q.q}</p><div class="opts">${q.opts.map((o,j)=>`<button class="opt" data-j="${j}" style="--c:${FRUITC[j]}">${o.t}</button>`).join('')}</div></div>`;
+      const bts=$$('.opt',b);
+      bts.forEach(bt=>bt.onclick=()=>{bts.forEach(x=>x.disabled=true);const o=q.opts[+bt.dataset.j];
+        if(o.ok){score++;bt.classList.add('right');sfx('good')}else{lives--;bt.classList.add('wrong');sfx('bad');bts[q.opts.findIndex(x=>x.ok)].classList.add('right')}
+        setTimeout(()=>{i++;if(i>=10||lives<=0)end();else draw()},1200)})}
+    function end(){
+      const st=score>=9?3:score>=6?2:score>=3?1:0;S.quizBest=Math.max(S.quizBest,score);save();
+      b.innerHTML=`<div class="pad gamestart center"><div class="bigE bounce">${st===3?'🏆':st>=1?'🎉':'💪'}</div><h2 class="px">${lives<=0?'¡SE ACABARON LAS VIDAS!':'¡TERMINASTE!'}</h2><p class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</p><p>Acertaste <b>${score}</b> de 10</p><p>${st===3?'¡Eres un campeón de las parábolas!':'¡Sigue leyendo en el Parabolario y vuelve a intentarlo!'}</p><button class="bigbtn go">OTRA VEZ</button></div>`;
+      if(score>0)addXP(score*5,'Trivia');if(score>=7)addSeeds(1);if(st===3){confetti();sfx('lvl')}
+      checkAch();$('.go',b).onclick=play}
+    draw();
+  }
+}
+
+/* ======================= 🍒 PAREJAS ======================= */
+function rMem(b){
+  const picks=shuffle(PAR).slice(0,6);
+  const cards=shuffle(picks.flatMap(p=>[{id:p.id,f:`<span class="mE">${p.e}</span>`},{id:p.id,f:`<span class="mT">${p.t}</span>`}]));
+  let open=[],lock=false,moves=0,found=0;
+  const backs=['🍓','🍊','🍋','🍏','🫐','🍇'];
+  b.innerHTML=`<div class="pad"><div class="qtop"><span class="px">🍒 PAREJAS</span><span>Une cada dibujo con el nombre de su parábola</span><span class="px mv">MOV: 0</span></div><div class="mgrid">${cards.map((c,i)=>`<button class="mcard" data-i="${i}"><div class="mi"><div class="mback">${backs[i%6]}</div><div class="mfront">${c.f}</div></div></button>`).join('')}</div><div class="mres"></div><div class="row"><button class="btn again" style="--c:var(--sandia)">🔄 Nuevo juego</button></div></div>`;
+  $('.again',b).onclick=()=>{sfx('click');rMem(b)};
+  $$('.mcard',b).forEach(el=>el.onclick=()=>{
+    if(lock||el.classList.contains('flip'))return;el.classList.add('flip');sfx('flip');open.push(el);
+    if(open.length<2)return;
+    moves++;$('.mv',b).textContent='MOV: '+moves;const[a,c]=open;
+    if(cards[a.dataset.i].id===cards[c.dataset.i].id){
+      a.classList.add('ok');c.classList.add('ok');open=[];found++;sfx('coin');
+      if(found===6)setTimeout(()=>{confetti();sfx('lvl');S.games.memoria++;addXP(30,'Parejas');addSeeds(1);
+        $('.mres',b).innerHTML=`<div class="win-msg center"><b>🎉 ¡GANASTE EN ${moves} MOVIMIENTOS!</b><p>¡Qué buena memoria tienes, ${NM()}!</p></div>`},400);
+    }else{lock=true;setTimeout(()=>{a.classList.remove('flip');c.classList.remove('flip');open=[];lock=false},1000)}
+  });
+}
+
+/* ======================= 🧩 ORDENA LA HISTORIA ======================= */
+function rOrd(b,pid){
+  const p=pid?PAR.find(x=>x.id===pid):PAR[rnd(PAR.length)];
+  let order=shuffle(p.s.map((t,i)=>i));if(order.every((v,i)=>v===i))order=[order[1],order[0],...order.slice(2)];
+  let exp=0;
+  b.innerHTML=`<div class="pad"><div class="qtop"><span class="px">🧩 ORDENA LA HISTORIA</span><span class="px">✔ ${S.games.ordena}</span></div><div class="ordhead"><span class="bigE sm">${p.e}</span><div><h3 class="px">${p.t}</h3><p>Toca las tarjetas en el orden en que pasó la historia: <b>1, 2, 3, 4</b></p></div></div><div class="olist">${order.map(i=>`<button class="ocard" data-i="${i}"><span class="onum">?</span><span>${p.s[i]}</span></button>`).join('')}</div><div class="ores"></div><div class="row"><button class="btn sk" style="--c:var(--uva)">🔀 Cambiar historia</button></div></div>`;
+  $('.sk',b).onclick=()=>{sfx('click');rOrd(b)};
+  $$('.ocard',b).forEach(c=>c.onclick=()=>{
+    if(c.classList.contains('ok'))return;
+    if(+c.dataset.i===exp){exp++;c.classList.add('ok');$('.onum',c).textContent=exp;sfx('coin');
+      if(exp===p.s.length){S.games.ordena++;sfx('good');confetti(30);addXP(15,'Historia ordenada');if(S.games.ordena%3===0)addSeeds(1);
+        $('.ores',b).innerHTML=`<div class="win-msg center"><b>🎉 ¡PERFECTO!</b><p>💡 ${p.l}</p><div class="row"><button class="btn nx" style="--c:var(--arandano)">Otra historia ➜</button></div></div>`;
+        $('.nx',b).onclick=()=>rOrd(b)}
+    }else{c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');sfx('bad')}
+  });
+}
+
+/* ======================= 🔤 SOPA DE LETRAS ======================= */
+const SW=[['OVEJA','🐑'],['SEMILLA','🌱'],['PERLA','🦪'],['TESORO','💎'],['LAMPARA','💡'],['MONEDA','🪙'],['LEVADURA','🍞'],['ROCA','🏠'],['PASTOR','🐏'],['TALENTO','💰'],
+  ['HIGUERA','🪴'],['VID','🍇'],['RED','🎣'],['TRIGO','🌾'],['PERDON','❤️'],['BANQUETE','🎉'],['ACEITE','🪔'],['VIUDA','⚖️'],['MOSTAZA','🌳'],['PAN','🍞'],['HIJO','🐷'],['VIÑA','🧺']];
+function rSopa(b){
+  const N=10,DIRS=[[0,1],[1,0],[1,1]],words=[];let G=Array.from({length:N},()=>Array(N).fill(''));
+  for(const[w,e]of shuffle(SW)){if(words.length>=6)break;
+    for(let t=0;t<200;t++){const[dr,dc]=DIRS[rnd(3)];const r=rnd(N-dr*(w.length-1)),c=rnd(N-dc*(w.length-1));let ok=true;
+      for(let k=0;k<w.length;k++){const ch=G[r+dr*k][c+dc*k];if(ch&&ch!==w[k]){ok=false;break}}
+      if(ok){for(let k=0;k<w.length;k++)G[r+dr*k][c+dc*k]=w[k];words.push({w,e,f:false});break}}}
+  const AL='ABCDEFGHIJLMNOPRSTUVZ';G=G.map(row=>row.map(ch=>ch||AL[rnd(AL.length)]));
+  let sel=null,found=0;const COLS=['#FF4B3E','#FF8A1F','#E09A00','#2FB350','#3D6CF5','#8E44D9'];
+  b.innerHTML=`<div class="pad"><div class="qtop"><span class="px">🔤 SOPA DE LETRAS</span><span>Toca la <b>primera</b> y la <b>última</b> letra de cada palabra</span></div><div class="sopawrap"><div class="sgrid">${G.map((row,r)=>row.map((ch,c)=>`<button class="sc" data-r="${r}" data-c="${c}">${ch}</button>`).join('')).join('')}</div><div class="swords">${words.map((x,i)=>`<div class="sw" data-i="${i}">${x.e} ${x.w}</div>`).join('')}</div></div><div class="sres"></div></div>`;
+  const cell=(r,c)=>$(`.sc[data-r="${r}"][data-c="${c}"]`,b);
+  $('.sgrid',b).onclick=e=>{
+    const el=e.target.closest('.sc');if(!el)return;const r=+el.dataset.r,c=+el.dataset.c;
+    if(!sel){sel={r,c};el.classList.add('sel');sfx('click');return}
+    const s=sel;sel=null;cell(s.r,s.c).classList.remove('sel');if(s.r===r&&s.c===c)return;
+    const dr=Math.sign(r-s.r),dc=Math.sign(c-s.c),len=Math.max(Math.abs(r-s.r),Math.abs(c-s.c))+1;
+    if(!(r===s.r||c===s.c||Math.abs(r-s.r)===Math.abs(c-s.c))){sfx('bad');return}
+    let str='';const cs=[];for(let k=0;k<len;k++){str+=G[s.r+dr*k][s.c+dc*k];cs.push(cell(s.r+dr*k,s.c+dc*k))}
+    const rev=[...str].reverse().join('');const i=words.findIndex(x=>!x.f&&(x.w===str||x.w===rev));
+    if(i<0){sfx('bad');cs.forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),450)});return}
+    words[i].f=true;found++;const col=COLS[found%6];cs.forEach(x=>{x.classList.add('found');x.style.background=col});
+    $(`.sw[data-i="${i}"]`,b).classList.add('done');sfx('coin');toast(words[i].e,`¡Encontraste ${words[i].w}!`,col);
+    if(found===words.length){S.games.sopa++;confetti();sfx('lvl');addXP(30,'Sopa de letras');addSeeds(1);
+      $('.sres',b).innerHTML=`<div class="win-msg center"><b>🎉 ¡ENCONTRASTE TODAS!</b><div class="row"><button class="btn nx" style="--c:var(--uva)">🔄 Nueva sopa</button></div></div>`;
+      $('.nx',b).onclick=()=>rSopa(b)}
+  };
+}
+
+/* ======================= 🐑 BUSCA LA OVEJA ======================= */
+function rOveja(b){
+  b.innerHTML=`<div class="pad gamestart center"><div class="bigE bounce">🐑</div><h2 class="px">BUSCA LA OVEJA</h2><p>¡El pastor perdió una ovejita! 🐑<br>Encuéntrala entre los demás animales en <b>5 rondas</b>.</p><button class="bigbtn go">¡A BUSCAR!</button></div>`;
+  $('.go',b).onclick=()=>{
+    sfx('open');let round=1;const t0=Date.now();
+    const AN=['🐐','🐄','🐖','🐓','🐇','🐕','🦆','🐎','🐈','🦃','🐏','🐂'],BG=['🌳','🌿','🌾','🪨','🌲','🌼','🌻'];
+    function draw(){
+      b.innerHTML=`<div class="ovwrap"><div class="qtop"><span class="px">RONDA ${round}/5</span><span>¿Dónde está la 🐑?</span><span class="px otime">⏱ 0s</span></div><div class="field2"></div></div>`;
+      const f=$('.field2',b);let h='';
+      for(let i=0;i<8+round*2;i++)h+=`<span class="bgp" style="left:${Math.random()*92}%;top:${Math.random()*88}%;font-size:${30+rnd(22)}px">${BG[rnd(BG.length)]}</span>`;
+      for(let i=0;i<10+round*9;i++)h+=`<span class="an" style="left:${2+Math.random()*90}%;top:${2+Math.random()*86}%;font-size:${26+rnd(14)}px">${AN[rnd(AN.length)]}</span>`;
+      h+=`<span class="an sheep" style="left:${5+Math.random()*84}%;top:${5+Math.random()*80}%;font-size:${32-round*1.5}px">🐑</span>`;
+      f.innerHTML=h;
+      f.onclick=e=>{const a=e.target.closest('.an');if(!a)return;
+        if(a.classList.contains('sheep')){sfx('good');a.classList.add('foundS');f.onclick=null;setTimeout(()=>{round++;if(round>5)end();else draw()},850)}
+        else{sfx('bad');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}};
+    }
+    const tick=setInterval(()=>{const el=$('.otime',b);if(!el||!b.isConnected){clearInterval(tick);return}el.textContent='⏱ '+Math.floor((Date.now()-t0)/1000)+'s'},500);
+    function end(){clearInterval(tick);const secs=Math.floor((Date.now()-t0)/1000);S.games.oveja++;confetti();sfx('lvl');addXP(25,'¡Oveja encontrada!');addSeeds(1);
+      b.innerHTML=`<div class="pad gamestart center"><div class="bigE bounce">🐑❤️</div><h2 class="px">¡LA ENCONTRASTE!</h2><p>Como el buen pastor, buscaste hasta encontrarla.<br>Tiempo: <b>${secs} segundos</b></p><p>«Hay alegría en el cielo por cada uno que vuelve a Dios» 🎉</p><button class="bigbtn go">JUGAR OTRA VEZ</button></div>`;
+      $('.go',b).onclick=()=>rOveja(b)}
+    draw();
+  };
+}
+
+/* ======================= 🥕 MI HUERTO ======================= */
+const VEG=['🥕','🍅','🍆','🌽','🥦','🍓','🍉','🍇','🥒','🍎','🍌','🫑','🍍','🥑','🍐','🍊'];
+function rHuerto(b,grow){
+  const n=nRead(),sz=54+Math.round(n/PAR.length*110),birds=Math.floor(n/6);
+  b.innerHTML=`<div class="pad"><div class="treebox"><div class="tree" style="font-size:${sz}px">${n===0?'🌱':n<5?'🌿':'🌳'}</div><div class="birds">${'🐦'.repeat(birds)}</div><div style="flex:1;min-width:200px"><h3 class="px">MI ÁRBOL DE MOSTAZA</h3><p>Crece con cada parábola que aprendes (<b>${n}/${PAR.length}</b>). ¡Y los pajaritos llegan a hacer su nido! 🪺</p></div></div>
+  <div class="qtop"><span class="px">🥕 MI HUERTO</span><span class="px">🌱 ${S.seeds} SEMILLAS</span></div>
+  <p class="small">1️⃣ Toca la tierra 🟫 para sembrar (gasta 1 semilla) · 2️⃣ Toca la planta para regarla 💧 · 3️⃣ ¡Cuando dé fruto, cosecha y gana ⭐!</p>
+  <div class="hgrid">${S.garden.map((g,i)=>`<button class="plot st${g.st} ${grow===i?'grow':''}" data-i="${i}"><span class="pv">${['🟫','🌱','🌿','🪴'][g.st]||g.v}</span><span class="pl">${g.st===0?'Sembrar':g.st<4?'Regar 💧':'¡Cosechar!'}</span></button>`).join('')}</div></div>`;
+  $$('.plot',b).forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i,g=S.garden[i];
+    if(g.st===0){if(S.seeds<1){sfx('bad');mosti('¡No tienes semillas! 🌱 Aprende una parábola en el Parabolario 📚 o gana un juego para conseguir más.');return}
+      S.seeds--;g.v=VEG[rnd(VEG.length)];g.st=1;sfx('pop')}
+    else if(g.st<4){g.st++;sfx('click');if(g.st===4)sfx('coin')}
+    else{const v=g.v;g.st=0;g.v=null;S.harvest++;sfx('coin');toast(v,'¡Cosechaste una fruta! +1 ⭐','var(--aguacate)');addStars(1);addXP(10,'Cosecha');checkAch()}
+    save();updHUD();rHuerto(b,i);
+  });
+}
+
+/* ======================= 🎡 RULETA ======================= */
+function rRuleta(b){
+  const unread=shuffle(PAR.filter(p=>!S.read[p.id])),readL=shuffle(PAR.filter(p=>S.read[p.id]));
+  const segs=[...unread,...readL].slice(0,8);
+  const COLS=['#FF4B3E','#FF8A1F','#FFD93D','#B8E62E','#34C759','#3D6CF5','#8E44D9','#FF5A8C'];
+  b.innerHTML=`<div class="pad center"><h2 class="px">🎡 RULETA DE PARÁBOLAS</h2><p>¡Gira y descubre qué parábola vas a leer!</p><div class="wheelbox"><div class="pointer">▼</div><canvas width="340" height="340"></canvas></div><button class="bigbtn spin">¡GIRAR!</button><div class="rres"></div></div>`;
+  const cv=$('canvas',b),cx=cv.getContext('2d'),seg=Math.PI*2/8;let rot=0,spinning=false;
+  function drawW(){cx.clearRect(0,0,340,340);cx.save();cx.translate(170,170);cx.rotate(rot);
+    for(let i=0;i<8;i++){cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,160,i*seg,(i+1)*seg);cx.closePath();cx.fillStyle=COLS[i];cx.fill();cx.lineWidth=5;cx.strokeStyle='#2A1A3A';cx.stroke();
+      cx.save();cx.rotate(i*seg+seg/2);cx.textAlign='center';cx.textBaseline='middle';cx.font='34px serif';cx.fillText(segs[i].e,108,0);cx.restore()}
+    cx.beginPath();cx.arc(0,0,28,0,Math.PI*2);cx.fillStyle='#FFF8E6';cx.fill();cx.stroke();cx.textAlign='center';cx.textBaseline='middle';cx.font='26px serif';cx.fillText('🌱',0,2);cx.restore()}
+  drawW();
+  $('.spin',b).onclick=()=>{
+    if(spinning)return;spinning=true;ac();$('.rres',b).innerHTML='';
+    const target=rnd(8);let end=-Math.PI/2-(target+.5)*seg;while(end<rot+Math.PI*8)end+=Math.PI*2;
+    const start=rot,t0=performance.now(),D=3800;let lastSeg=null;
+    (function anim(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);rot=start+(end-start)*e;drawW();
+      const sI=Math.floor(rot/seg);if(sI!==lastSeg){lastSeg=sI;tone(1200,.025,'square',0,.03)}
+      if(k<1){requestAnimationFrame(anim);return}
+      spinning=false;const p=segs[target];S.spins++;save();checkAch();sfx('good');
+      $('.rres',b).innerHTML=`<div class="win-msg center"><div class="bigE sm bounce">${p.e}</div><b>${p.t}</b><p>📖 ${p.ref}</p><div class="row"><button class="btn rd" style="--c:var(--lechuga)">📖 ¡Leer ahora!</button></div></div>`;
+      $('.rd',b).onclick=()=>openApp('lector',p.id)})(t0);
+  };
+}
+
+/* ======================= 🎨 PIZARRA ======================= */
+function rPiz(b){
+  const COLS=[['#FF4B3E','🍅'],['#FF8A1F','🥕'],['#FFD93D','🍌'],['#B8E62E','🍐'],['#34C759','🥦'],['#3D6CF5','🫐'],['#8E44D9','🍇'],['#FF5A8C','🍉'],['#8B5A2B','🥔'],['#2A1A3A','🫒'],['#FFFFFF','🥥']];
+  const STAMPS=['🐑','🌳','💡','🪙','🏠','🌾','🐟','👑','⭐','❤️','🌞','☁️','🍞','🐦'];
+  let color=COLS[0][0],size=12,tool='pen',stamp=STAMPS[0],p=PAR[rnd(PAR.length)];
+  b.innerHTML=`<div class="paint"><div class="ptools"><div class="pidea">💭 Idea: dibuja <b class="pi">${p.e} ${p.t}</b> <button class="btn sm dice" style="--c:var(--uva)">🎲 Otra idea</button></div>
+  <div class="prow">${COLS.map(([c,e],i)=>`<button class="pcol ${i===0?'on':''}" data-c="${c}" style="background:${c}" title="${e}">${e}</button>`).join('')}</div>
+  <div class="prow"><button class="tool on" data-t="pen" title="Pincel">✏️</button><button class="tool" data-t="erase" title="Borrador">🧽</button>${[6,12,24].map(s=>`<button class="sz ${s===12?'on':''}" data-s="${s}"><i style="width:${s}px;height:${s}px"></i></button>`).join('')}<span style="font-weight:700">Sellos:</span><span class="stamps">${STAMPS.map(s=>`<button class="stp" data-s="${s}">${s}</button>`).join('')}</span><button class="btn sm clr" style="--c:var(--tomate)">🗑️ Limpiar</button><button class="btn sm sv" style="--c:var(--lechuga)">💾 Guardar</button></div></div>
+  <div class="cwrap"><canvas width="1000" height="640"></canvas></div></div>`;
+  const cv=$('canvas',b),x=cv.getContext('2d');
+  const clear=()=>{x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)};clear();
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  let drawing=false,last=null;
+  const line=(a,b2,c,d)=>{x.strokeStyle=tool==='erase'?'#fff':color;x.lineWidth=(tool==='erase'?size*3:size)*1.6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(a,b2);x.lineTo(c,d);x.stroke()};
+  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[px,py]=pos(e);
+    if(tool==='stamp'){x.font='90px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(stamp,px,py);sfx('pop');return}
+    drawing=true;last=[px,py];line(px,py,px+.1,py+.1)};
+  cv.onpointermove=e=>{if(!drawing)return;const[px,py]=pos(e);line(last[0],last[1],px,py);last=[px,py]};
+  cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+  const setTool=t=>{tool=t;$$('.tool',b).forEach(x=>x.classList.toggle('on',x.dataset.t===t));if(t!=='stamp')$$('.stp',b).forEach(x=>x.classList.remove('on'))};
+  $$('.pcol',b).forEach(c=>c.onclick=()=>{color=c.dataset.c;sfx('click');$$('.pcol',b).forEach(x=>x.classList.toggle('on',x===c));setTool('pen')});
+  $$('.tool',b).forEach(t=>t.onclick=()=>{sfx('click');setTool(t.dataset.t)});
+  $$('.sz',b).forEach(s=>s.onclick=()=>{size=+s.dataset.s;sfx('click');$$('.sz',b).forEach(x=>x.classList.toggle('on',x===s))});
+  $$('.stp',b).forEach(s=>s.onclick=()=>{stamp=s.dataset.s;sfx('click');setTool('stamp');$$('.stp',b).forEach(x=>x.classList.toggle('on',x===s))});
+  $('.clr',b).onclick=()=>{sfx('bad');clear()};
+  $('.dice',b).onclick=()=>{p=PAR[rnd(PAR.length)];$('.pi',b).textContent=p.e+' '+p.t;sfx('pop')};
+  $('.sv',b).onclick=()=>{try{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='dibujo-de-'+(USER?USER.usuario:'mostaza')+'.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    S.art++;save();sfx('good');confetti(25);addXP(10,'¡Obra de arte!')};
+}
+
+/* ======================= 🗺️ MAPA AVENTURA ======================= */
+function rMapa(b){
+  const cols=b.clientWidth<560?3:5,gap=cols===3?100:106,width=cols*gap+40,rows=Math.ceil(PAR.length/cols);
+  const pts=PAR.map((p,i)=>{const r=Math.floor(i/cols);let c=i%cols;if(r%2)c=cols-1-c;return{x:20+gap/2+c*gap,y:110+r*120,p,i}});
+  const H=110+rows*120+70,d='M'+pts.map(q=>q.x+','+q.y).join(' L'),next=PAR.findIndex(p=>!S.read[p.id]),lastP=pts[pts.length-1];
+  const DECO=['🌳','🌼','🍓','🌻','🍄','🌲','🥕','🍉','🦋','🐞','🌷','🍇'];
+  let deco='';for(let i=0;i<rows*3;i++)deco+=`<span class="mdeco" style="left:${(i*97)%(width-30)}px;top:${60+((i*71)%(H-120))}px">${DECO[i%DECO.length]}</span>`;
+  b.innerHTML=`<div class="mapa"><div class="maphead px">🗺️ CAMINO AL REINO · ${nRead()}/${PAR.length} ⭐</div><div class="mapin" style="width:${width}px;height:${H}px">
+  <svg width="${width}" height="${H}"><path d="${d}" fill="none" stroke="#8B5A2B" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#F6D79B" stroke-width="10" stroke-dasharray="4 14" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  ${deco}<div class="mflag" style="left:${pts[0].x-40}px;top:${pts[0].y-82}px">🚩 INICIO</div>
+  ${pts.map(q=>`<button class="mnode ${S.read[q.p.id]?'done':''} ${q.i===next?'next':''}" data-id="${q.p.id}" style="left:${q.x-32}px;top:${q.y-32}px;--c:${CATS[q.p.c].c}" title="${q.p.t}"><span>${q.p.e}</span><b>${q.i+1}</b>${S.read[q.p.id]?'<em>⭐</em>':''}</button>`).join('')}
+  ${next>=0?`<span class="mme" style="left:${pts[next].x-17}px;top:${pts[next].y-84}px">🧒</span>`:''}
+  <div class="mflag" style="left:${lastP.x-52}px;top:${lastP.y+46}px">🏰 ¡EL REINO!</div></div></div>`;
+  $('.mapin',b).onclick=e=>{const n=e.target.closest('.mnode');if(n)openApp('lector',n.dataset.id)};
+}
+
+/* ======================= 🏆 TROFEOS ======================= */
+function rTrof(b){
+  const got=Object.keys(S.ach).length;
+  b.innerHTML=`<div class="pad"><h2 class="px">🏆 MIS TROFEOS</h2><p style="margin:8px 0">Tienes <b>${got}</b> de <b>${ACH.length}</b> trofeos. ¡Cada trofeo te regala una ⭐!</p><div class="prog" style="--c:var(--mango)"><i style="width:${got/ACH.length*100}%"></i></div>
+  <div class="agrid">${ACH.map(a=>`<div class="ach ${S.ach[a.id]?'got':''}"><span class="ae">${S.ach[a.id]?a.e:'🔒'}</span><b>${a.t}</b><small>${a.d}</small></div>`).join('')}</div></div>`;
+}
+
+/* ======================= 🧒 PERFIL ======================= */
+function rPerfil(b){
+  const L=level(),pct=L>=LV.length?100:(S.xp%XPL)/XPL*100;
+  const games=Object.values(S.games).reduce((a,c)=>a+c,0);
+  b.innerHTML=`<div class="pad"><div class="prof"><div class="avatar sm">🧒</div><div><h2 class="px">${esc(USER.nombre).toUpperCase()}</h2><p class="lvtag px">NIVEL ${L} · ${LV[L-1].toUpperCase()}</p><div class="prog big"><i style="width:${pct}%"></i></div><small>${S.xp} XP en total${L<LV.length?` · faltan ${XPL-(S.xp%XPL)} XP para el nivel ${L+1}`:' · ¡Nivel máximo!'}</small></div></div>
+  <div class="stats">${[['📖',nRead()+'/'+PAR.length,'Parábolas'],['⭐',S.stars,'Estrellas'],['🌱',S.seeds,'Semillas'],['🏆',Object.keys(S.ach).length+'/'+ACH.length,'Trofeos'],['🥕',S.harvest,'Cosechas'],['🎮',games,'Juegos ganados']].map(([e,v,t])=>`<div class="stat"><span>${e}</span><b class="px">${v}</b><small>${t}</small></div>`).join('')}</div>
+  <h3 class="h3">🌈 MIS TEMAS</h3>${Object.entries(CATS).map(([k,c])=>{const all=PAR.filter(p=>p.c===k),r=all.filter(p=>S.read[p.id]).length;return`<div class="catrow"><span>${c.e} ${c.n}</span><div class="prog" style="--c:${c.c}"><i style="width:${r/all.length*100}%"></i></div><b>${r}/${all.length}</b></div>`}).join('')}
+  <h3 class="h3">🔐 MI CUENTA</h3><div class="acct"><p>👤 Usuario: <b>${esc(USER.usuario)}</b> · <span class="urol">${ROLE_NAMES[USER.rol]}</span></p><p class="small">${srvURL()?'☁️ Cuenta guardada en Google Sheets':'💻 Modo local: cuenta guardada en este equipo'}</p>
+  <form class="ufrm pwf" autocomplete="off"><label>Clave actual<input type="password" name="a" autocomplete="current-password"></label><label>Clave nueva<input type="password" name="n" autocomplete="new-password"></label><label>Repite la nueva<input type="password" name="r" autocomplete="new-password"></label><button class="btn" style="--c:var(--lechuga)" type="submit">🔑 Cambiar clave</button></form>
+  <div class="row" style="justify-content:flex-start"><button class="btn sm lgo" style="--c:var(--tomate)">🔒 Cerrar sesión</button></div></div></div>`;
+  $('.lgo',b).onclick=()=>logout();
+  $('.pwf',b).onsubmit=async e=>{e.preventDefault();const f=e.target,a=f.a.value,n=f.n.value,r=f.r.value;
+    if(n!==r){sfx('bad');return toast('😅','Las claves nuevas no son iguales','var(--tomate)')}
+    if(n.length<4){sfx('bad');return toast('✏️','La clave debe tener al menos 4 letras o números','var(--tomate)')}
+    const bt=$('button',f);bt.disabled=true;
+    try{await api('cambiarClave',{actual:a,nueva:n});f.reset();sfx('good');toast('🔑','¡Clave cambiada!','var(--lechuga)')}catch(er){apiError(er)}
+    bt.disabled=false};
+}
+
+/* ======================= 👨‍👩‍👧 USUARIOS (solo administradores) ======================= */
+function rUsuarios(b,arg,w){
+  b.innerHTML=`<div class="pad"><h2 class="px">👨‍👩‍👧 USUARIOS</h2><p class="small">Crea cuentas para la familia o la clase. Cada uno tendrá sus propias estrellas, huerto y trofeos. ${srvURL()?'☁️ Conectado a Google Sheets.':'💻 Modo local: las cuentas se guardan solo en este equipo.'}</p>
+  <h3 class="h3">➕ CREAR USUARIO</h3><form class="ufrm nu" autocomplete="off"><label>Usuario<input name="u" placeholder="ej. sofia" autocapitalize="off" spellcheck="false"></label><label>Nombre<input name="n" placeholder="Sofía"></label><label>Clave<input name="p" type="password" autocomplete="new-password"></label><label>Rol<select name="r">${ROLES.map(r=>`<option value="${r}" ${r==='usuario'?'selected':''}>${ROLE_NAMES[r]}</option>`).join('')}</select></label><button class="btn" style="--c:var(--lechuga)" type="submit">➕ Crear</button></form>
+  <p class="small"><b>Administrador:</b> todo, incluida esta app · <b>Usuario:</b> todo menos Usuarios · <b>Invitado:</b> cuentos, juegos, huerto, trofeos y perfil (sin Ajustes ni Usuarios).</p>
+  <div class="qtop" style="margin-top:14px"><h3 class="h3" style="margin:0">👥 CUENTAS</h3><button class="btn sm ref" style="--c:var(--arandano)">🔄 Actualizar</button></div>
+  <div class="utw"><table class="ut ul"><thead><tr><th>USUARIO</th><th>NOMBRE</th><th>ROL</th><th>ESTADO</th><th>ÚLTIMA VEZ</th><th>SESIONES</th><th>ACCIONES</th></tr></thead><tbody><tr><td colspan="7">Cargando… 🌱</td></tr></tbody></table></div>
+  <h3 class="h3">🟢 CONECTADOS AHORA</h3>
+  <div class="utw"><table class="ut sl"><thead><tr><th>USUARIO</th><th>ROL</th><th>ENTRÓ</th><th>ÚLTIMA ACTIVIDAD</th><th>EQUIPO</th><th></th></tr></thead><tbody></tbody></table></div></div>`;
+  let busy=false;
+  const load=async()=>{
+    if(!b.isConnected){clearInterval(w.uiv);return}
+    if(busy)return;busy=true;
+    try{
+      const[a,s]=await Promise.all([api('usuarios'),api('sesiones')]);
+      $('.ul tbody',b).innerHTML=a.usuarios.map(u=>{const me=u.usuario===USER.usuario;
+        return`<tr data-u="${esc(u.usuario)}"><td><b>${esc(u.usuario)}</b> ${me?'<span class="uyou">(tú)</span>':''}</td><td>${esc(u.nombre||'')}</td>
+        <td><select data-a="rol" ${me?'disabled':''}>${ROLES.map(r=>`<option value="${r}" ${u.rol===r?'selected':''}>${ROLE_NAMES[r]}</option>`).join('')}</select></td>
+        <td><button class="upill ${u.activo?'on':'off'}" data-a="act" ${me?'disabled':''} title="Activar o desactivar la cuenta">${u.activo?'Activo':'Inactivo'}</button></td>
+        <td>${fdt(u.ultimo_acceso)}</td><td>${u.sesiones}</td>
+        <td><div class="acts"><button class="btn" style="--c:var(--mango)" data-a="pw" title="Nueva clave">🔑</button><button class="btn" style="--c:var(--uva)" data-a="kick" title="Sacar de todas sus sesiones">⏏</button>${me?'':'<button class="btn" style="--c:var(--tomate)" data-a="del" title="Eliminar usuario">🗑</button>'}</div></td></tr>`}).join('')||'<tr><td colspan="7">Sin usuarios</td></tr>';
+      $('.sl tbody',b).innerHTML=s.sesiones.map(x=>`<tr><td><b>${esc(x.usuario)}</b> ${x.propia?'<span class="uyou">(esta)</span>':''}</td><td><span class="urol">${ROLE_NAMES[x.rol]||esc(x.rol)}</span></td><td>${fdt(x.creada)}</td><td>${fdt(x.ultima)}</td><td>${esc(x.dispositivo||'—')}</td><td>${x.propia?'':`<button class="btn" style="--c:var(--tomate)" data-a="end" data-id="${esc(x.id)}">Sacar</button>`}</td></tr>`).join('')||'<tr><td colspan="6">Nadie más está conectado</td></tr>';
+    }catch(e){apiError(e)}
+    busy=false};
+  const run=async(accion,datos,msg)=>{let ok=false;
+    try{const r=await api(accion,datos);ok=true;if(msg){sfx('good');toast('👨‍👩‍👧',esc(typeof msg==='function'?msg(r):msg),'var(--arandano)')}}catch(e){apiError(e)}
+    load();return ok};
+  $('.nu',b).onsubmit=async e=>{e.preventDefault();const f=e.target,d={usuario:f.u.value.trim().toLowerCase(),nombre:f.n.value.trim(),clave:f.p.value,rol:f.r.value};
+    if(!d.usuario||!d.clave){sfx('bad');return toast('✏️','Escribe usuario y clave','var(--tomate)')}
+    if(await run('crearUsuario',d,`¡Usuario ${d.usuario} creado!`)){f.u.value='';f.n.value='';f.p.value=''}};
+  $('.ref',b).onclick=()=>{sfx('click');load()};
+  b.onchange=e=>{const t=e.target;if(t.dataset.a!=='rol')return;const u=t.closest('tr').dataset.u;run('editarUsuario',{usuario:u,rol:t.value},`Rol de ${u}: ${ROLE_NAMES[t.value]}`)};
+  b.onclick=e=>{const t=e.target.closest('button[data-a]');if(!t)return;const a=t.dataset.a,tr=t.closest('tr'),u=tr&&tr.dataset.u;
+    if(a==='act'){const on=t.classList.contains('on');if(on&&!confirm(`¿Desactivar la cuenta de "${u}"? Saldrá de Mostaza OS enseguida.`))return;run('editarUsuario',{usuario:u,activo:!on},on?'Cuenta desactivada':'Cuenta activada')}
+    if(a==='pw'){const p=prompt(`Nueva clave para "${u}" (mínimo 4 letras o números):`);if(p)run('restablecerClave',{usuario:u,clave:p},'Clave cambiada')}
+    if(a==='kick'&&confirm(`¿Sacar a "${u}" de todas sus sesiones?`))run('cerrarSesionesDe',{usuario:u},r=>(r.cerradas||0)+' sesiones cerradas');
+    if(a==='del'&&confirm(`¿Eliminar para siempre la cuenta "${u}"?`))run('eliminarUsuario',{usuario:u},'Usuario eliminado');
+    if(a==='end')run('cerrarSesion',{id:t.dataset.id},'Sesión cerrada')};
+  load();clearInterval(w.uiv);w.uiv=setInterval(load,30000);
+}
+
+/* ======================= ⚙️ AJUSTES ======================= */
+const WALLS=[['Ensalada de frutas','🍓'],['Huerto verde','🥦'],['Atardecer de mango','🥭'],['Noche de moras','🫐']];
+function rAjustes(b){
+  b.innerHTML=`<div class="pad"><h2 class="px">⚙️ AJUSTES</h2><h3 class="h3">🖼️ FONDO DE PANTALLA</h3><div class="walls">${WALLS.map(([n,e],i)=>`<button class="wsel wall${i} ${S.set.wall===i?'on':''}" data-i="${i}"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
+  <h3 class="h3">🔧 OPCIONES</h3>${[['sound','🔊 Sonidos del juego'],['auto','🗣️ Leer los cuentos en voz alta automáticamente'],['big','🔠 Letra más grande']].map(([k,t])=>`<div class="tgl"><span>${t}</span><button class="sw2 ${S.set[k]?'on':''}" data-k="${k}"><i></i></button></div>`).join('')}
+  <h3 class="h3">🧹 PROGRESO</h3><button class="btn reset" style="--c:var(--tomate)">Borrar mi progreso</button><p class="small rmsg"></p>
+  <p class="small about">🌱 Mostaza OS v1.0 · Hecho con ❤️ para ${NM()}<br>«El Reino de los Cielos es como un grano de mostaza» (Mateo 13:31)</p></div>`;
+  $$('.wsel',b).forEach(w=>w.onclick=()=>{S.set.wall=+w.dataset.i;save();applySet();sfx('pop');$$('.wsel',b).forEach(x=>x.classList.toggle('on',x===w))});
+  $$('.sw2',b).forEach(s=>s.onclick=()=>{const k=s.dataset.k;S.set[k]=!S.set[k];save();applySet();s.classList.toggle('on',S.set[k]);sfx('click')});
+  let armed=false;
+  $('.reset',b).onclick=()=>{
+    if(!armed){armed=true;sfx('bad');$('.rmsg',b).textContent='⚠️ ¿Seguro? Toca otra vez el botón para borrar todo.';setTimeout(()=>{armed=false;const m=$('.rmsg',b);if(m)m.textContent=''},4000);return}
+    const set=S.set;S=fresh();S.set=set;save();updHUD();Object.keys(WINS).filter(k=>k!=='ajustes').forEach(k=>{WINS[k].el.remove();delete WINS[k]});renderTask();
+    $('.rmsg',b).textContent='✅ ¡Listo! Empezamos de nuevo como una semillita 🌱';sfx('pop');armed=false};
+}
+
+/* ======================= ARRANQUE Y SESIÓN ======================= */
+function boot(){
+  const lb=$('#lbar');lb.innerHTML='<i></i>'.repeat(12);
+  const msgs=['Sembrando semillas...','Regando el huerto...','Despertando a las ovejitas...','Encendiendo las lámparas...','¡Listo!'];
+  let i=0;const iv=setInterval(()=>{const blocks=$$('#lbar i');if(i<blocks.length)blocks[i].classList.add('on');$('#bootMsg').textContent=msgs[Math.min(msgs.length-1,Math.floor(i/3))];i++;
+    if(i>13){clearInterval(iv);$('#boot').style.display='none';restoreSession()}},190);
+}
+function lmsg(t,ok){const e=$('#lerr');e.textContent=t||'';e.classList.toggle('ok',!!ok)}
+function lmode(){const m=$('#lmode'),u=srvURL();m.classList.toggle('srv',!!u);$('span',m).textContent=u?'☁️ Servidor: Google Sheets':'💻 Modo local';$('#lurl').value=u}
+function showLogin(msg,last){
+  const L=$('#login');L.style.display='flex';
+  const F=['🍓','🍌','🍇','🥕','🍉','🍊','🍏','🌽','🍒','🥦','🍍','🥝','🍋','🫐'];
+  $('#floaters').innerHTML=Array.from({length:20},(_,i)=>`<span style="left:${(i*5.1)%100}%;font-size:${28+(i%4)*12}px;animation-duration:${9+(i%5)*2.5}s;animation-delay:-${(i*1.3)%12}s">${F[i%F.length]}</span>`).join('');
+  lmode();$('#lp').value='';lmsg(msg||'');$('#lbtn').disabled=false;if(last)$('#lu').value=last;
+  setTimeout(()=>$(last?'#lp':'#lu').focus(),100);
+}
+$('#eye').onclick=()=>{const p=$('#lp');p.type=p.type==='password'?'text':'password';$('#eye').textContent=p.type==='password'?'👀':'🙈'};
+$('#lform').onsubmit=async e=>{
+  e.preventDefault();ac();
+  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
+  const shake=()=>{sfx('bad');const c=$('.lcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')};
+  if(!u||!p){shake();return lmsg('✏️ Escribe tu usuario y tu clave.')}
+  $('#lbtn').disabled=true;lmsg('🌱 Revisando...',true);
+  try{
+    const r=await api('login',{usuario:u,clave:p,dispositivo:deviceName()});
+    SES={token:r.token,usuario:r.usuario};saveSes(SES,$('#lrem').checked);lmsg('');sfx('good');enterDesk(r.usuario);
+  }catch(er){shake();$('#lbtn').disabled=false;
+    lmsg(er.message==='Usuario o contraseña incorrectos'?'😅 ¡Ups! El usuario o la clave no son correctos. ¡Intenta otra vez!':'😅 '+er.message)}
+};
+$('#lcfg').onclick=()=>{const d=$('#lsrv');d.hidden=!d.hidden;if(!d.hidden)$('#lurl').focus()};
+const validURL=v=>!v||/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(v);
+$('#lsave').onclick=()=>{const v=$('#lurl').value.trim();if(!validURL(v))return lmsg('La URL debe empezar por https://script.google.com/');
+  try{(v&&v!==SERVIDOR_URL)?localStorage.setItem('mostaza_g_srv',v):localStorage.removeItem('mostaza_g_srv')}catch(e){}
+  lmode();lmsg(v?'✅ Servidor guardado':'✅ Modo local activado',true);$('#lsrv').hidden=true};
+$('#ltest').onclick=async()=>{const v=$('#lurl').value.trim();if(!v)return lmsg('Pega primero la URL');if(!validURL(v))return lmsg('La URL debe empezar por https://script.google.com/');
+  lmsg('🌱 Probando...',true);
+  try{const r=await(await fetch(v)).json();lmsg(r&&r.ok?'✅ ¡Conexión correcta con el servidor!':'Respuesta inesperada',!!(r&&r.ok))}catch(e){lmsg('No responde. Revisa la URL y que el acceso sea "Cualquier usuario".')}};
+
+/* El progreso guardado antes de la implementación multiusuario era de Ethan: pasa a la cuenta "ethan" cuando exista */
+function migrateLegacy(){try{const v=localStorage.getItem(LEGACY_KEY);if(v==null||USER.usuario!=='ethan')return;if(localStorage.getItem(KEY())==null)localStorage.setItem(KEY(),v);localStorage.removeItem(LEGACY_KEY)}catch(e){}}
+let pingT=null;
+function enterDesk(u){
+  USER={usuario:u.usuario,nombre:u.nombre||u.usuario,rol:u.rol};if(SES)SES.usuario=USER;
+  migrateLegacy();load();
+  $('#login').style.display='none';$('#desk').style.display='block';$('#hname').textContent=NM();
+  buildDesk();applySet();updHUD();clock();if(!enterDesk.clk)enterDesk.clk=setInterval(clock,15000);
+  confetti(50);
+  setTimeout(()=>toast('👋',`¡Bienvenido, ${NM()}!`,'var(--arandano)'),300);
+  setTimeout(()=>mosti(nRead()===0?TIPS[0]:`¡Hola de nuevo, ${NM()}! Ya aprendiste ${nRead()} parábolas. ¡Vamos por más! 🚀`,8000),900);
+  if(!enterDesk.tips)enterDesk.tips=setInterval(()=>{if($('#desk').style.display==='block'&&!$('#mostiB').classList.contains('show')){tipI=(tipI+1)%TIPS.length;mosti(TIPS[tipI])}},50000);
+  clearInterval(pingT);pingT=setInterval(ping,60000);
+}
+/* Cada minuto revisa que la cuenta y la sesión sigan activas */
+async function ping(){
+  if(!USER||!SES)return;
+  try{const u=(await api('validar')).usuario;
+    if(u.rol!==USER.rol){USER.rol=u.rol;USER.nombre=u.nombre;SES.usuario=USER;
+      Object.keys(WINS).forEach(id=>{if(!canOpen(id))closeWin(id)});buildDesk();toast('🔄','Tu cuenta ahora es: '+ROLE_NAMES[u.rol],'var(--arandano)')}
+  }catch(e){if(e.codigo==='SESION')logout(e.message)}
+}
+function apiError(e){if(e&&e.codigo==='SESION')return logout(e.message);sfx('bad');toast('⚠️',esc(e&&e.message?e.message:'Error'),'var(--tomate)')}
+async function logout(msg){
+  if(!USER)return;
+  closeStart();sfx('click');try{speechSynthesis.cancel()}catch(e){}
+  clearInterval(pingT);
+  if(!msg){try{await api('salir')}catch(e){}}
+  closeAll();clearSes();$('#mostiB').classList.remove('show');
+  const last=USER.usuario;USER=null;S=fresh();applySet();
+  $('#desk').style.display='none';showLogin(msg?'🔒 '+msg:'',last);
+}
+async function restoreSession(){
+  const s=loadSes();if(!s)return showLogin();
+  SES=s;
+  try{enterDesk((await api('validar')).usuario)}
+  catch(e){if(e.red&&s.usuario){enterDesk(s.usuario);toast('⚠️','Sin conexión con el servidor','var(--mango)')}else{clearSes();showLogin(e.codigo==='SESION'?'🔒 '+e.message:'')}}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()});
+try{speechSynthesis.getVoices()}catch(e){}
+boot();
+</script>
+</body>
